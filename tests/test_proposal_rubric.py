@@ -48,7 +48,7 @@ def test_proposal_rubric_sample_fixture_readiness_and_ranking(
 
 
 def test_proposal_quantification_requirement_and_weight_validation() -> None:
-    with pytest.raises(ValidationError, match="sum to 1.0"):
+    with pytest.raises(ValidationError, match=r"sum to 1\.0"):
         ProposalRubricWeights(clarity=0.4, completeness=0.4, structure=0.4, rfp_alignment=0.1)
 
     rfp = RFPBrief(
@@ -96,6 +96,55 @@ def test_proposal_quantification_requirement_and_weight_validation() -> None:
     assert res.traceability_matrix[0].quantification_satisfied is False
     assert res.traceability_matrix[0].status != CoverageStatus.COVERED
     assert res.readiness != ReadinessDecision.READY_FOR_SUBMISSION
+
+
+def test_proposal_empty_required_sections_and_blank_keywords() -> None:
+    rfp = RFPBrief(
+        rfp_id="RFP-OPT",
+        client_name="Test Client",
+        project_title="Open Format Brief",
+        required_sections=[],
+        min_section_words=5,
+        requirements=[
+            RFPRequirement(
+                req_id="R1",
+                title="Monitoring",
+                description="Provide latency monitoring dashboards and alerts.",
+                priority=RequirementPriority.SHOULD_HAVE,
+                required_keywords=["   ", "latency"],
+            )
+        ],
+    )
+    prop = ProposalDocument(
+        proposal_id="P-OPT",
+        rfp_id="RFP-OPT",
+        title="Concise Proposal",
+        vendor_name="Vendor B",
+        sections=[
+            ProposalSection(
+                section_key="executive_summary",
+                heading="Executive Summary",
+                content="We deliver 99.9% latency monitoring dashboards and alerts with 5 minute response SLAs.",
+            )
+        ],
+    )
+    res = ProposalRubricEvaluator().evaluate_proposal(prop, rfp)
+    dim_map = {d.dimension: d.normalized_score for d in res.dimensions}
+    assert dim_map["completeness"] == 1.0
+    assert res.traceability_matrix[0].matched_keywords == ["latency"]
+
+    with pytest.raises(ValidationError, match="duplicate section_key"):
+        ProposalDocument(
+            proposal_id="P-DUP",
+            rfp_id="RFP-OPT",
+            title="Dup Sections",
+            vendor_name="Vendor B",
+            sections=[
+                ProposalSection(section_key="exec-summary", heading="A", content="Alpha content."),
+                ProposalSection(section_key="exec_summary", heading="B", content="Beta content."),
+            ],
+        )
+
 
     # Unknown rfp_id reference raises ValidationError
     with pytest.raises(ValidationError, match="unknown rfp_id"):

@@ -9,15 +9,17 @@ from ai_eval_suite.core.base import (
     CheckDefinition,
     CheckResult,
     CheckStatus,
-    ExecutionMode,
     ModuleReport,
     Severity,
-    count_failure_codes,
-    derive_status,
-    summarize_check_counts,
-    utc_now_iso,
+    clamp_unit,
+    compute_calibration_accuracy,
+    filter_failure_codes,
+    safe_mean,
 )
 from ai_eval_suite.core.text import (
+    MARKDOWN_TABLE_RE,
+    count_bullet_lines,
+    count_numbered_lines,
     extract_numbers,
     flesch_reading_ease,
     lexical_overlap_recall,
@@ -37,6 +39,7 @@ from ai_eval_suite.proposal_rubric.schemas import (
     RevisionItem,
     RevisionPriority,
     RFPBrief,
+    normalize_section_key,
 )
 
 _VAGUE_BUZZWORDS: tuple[str, ...] = (
@@ -77,13 +80,11 @@ _REVISION_SORT_ORDER: dict[RevisionPriority, int] = {
 }
 
 
-def _norm_key(key: str) -> str:
-    return re.sub(r"[^a-z0-9]+", "_", key.strip().lower()).strip("_")
-
-
 def _order_concordance(present_keys: list[str], canonical_order: list[str]) -> float:
     """Fraction of in-order pairs among canonical sections present in the proposal."""
-    rank = {_norm_key(k): i for i, k in enumerate(canonical_order)}
+    if not canonical_order:
+        return 1.0
+    rank = {normalize_section_key(k): i for i, k in enumerate(canonical_order)}
     seq = [rank[k] for k in present_keys if k in rank]
     if len(seq) <= 1:
         return 1.0 if seq else 0.0
@@ -163,8 +164,8 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
         failure_codes: list[str] = []
         revisions: list[RevisionItem] = []
 
-        sec_by_key = {_norm_key(s.section_key): s for s in proposal.sections}
-        present_order = [_norm_key(s.section_key) for s in proposal.sections]
+        sec_by_key = {normalize_section_key(s.section_key): s for s in proposal.sections}
+        present_order = [normalize_section_key(s.section_key) for s in proposal.sections]
         full_text = "\n\n".join(f"{s.heading}\n{s.content}" for s in proposal.sections)
         full_low = full_text.lower()
         all_words = tokenize(full_text)
@@ -195,19 +196,12 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
         buzz_sig = max(0.0, 1.0 - max(0.0, buzz_per_100 - 0.5) / 2.5)
         placeholder_pen = min(0.45, 0.18 * len(placeholders))
 
-        clarity_norm = round(
-            max(
-                0.0,
-                min(
-                    1.0,
-                    0.30 * sent_bal
-                    + 0.20 * read_sig
-                    + 0.25 * quant_sig
-                    + 0.25 * buzz_sig
-                    - placeholder_pen,
-                ),
-            ),
-            4,
+        clarity_norm = clamp_unit(
+            0.30 * sent_bal
+            + 0.20 * read_sig
+            + 0.25 * quant_sig
+            + 0.25 * buzz_sig
+            - placeholder_pen
         )
         clarity_strengths: list[str] = []
         clarity_gaps: list[str] = []
@@ -279,7 +273,7 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
         )
 
         # ---- 2. COMPLETENESS ----
-        req_secs = [_norm_key(s) for s in rfp.required_sections]
+        req_secs = [normalize_section_key(s) for s in rfp.required_sections]
         missing_sections: list[str] = []
         thin_sections: list[str] = []
         depth_scores: list[float] = []
@@ -328,9 +322,7 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
                 else:
                     depth_scores.append(1.0)
 
-        completeness_norm = round(
-            sum(depth_scores) / max(1, len(depth_scores)), 4
-        )
+        completeness_norm = safe_mean(depth_scores, default=1.0)
         comp_strengths = []
         comp_gaps = []
         if not missing_sections:
@@ -363,9 +355,9 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
         # ---- 3. STRUCTURE ----
         order_score = _order_concordance(present_order, req_secs)
         starts_with_exec = bool(present_order and present_order[0] == "executive_summary")
-        has_bullets = bool(re.search(r"(?:^|\n)\s*[-*•]\s+\S", full_text))
-        has_numbered = bool(re.search(r"(?:^|\n)\s*\d+[.)]\s+\S", full_text))
-        has_table = bool(re.search(r"\|.+\|\s*\n\s*\|[-: |]+\|", full_text))
+        has_bullets = count_bullet_lines(full_text) > 0
+        has_numbered = count_numbered_lines(full_text) > 0
+        has_table = bool(MARKDOWN_TABLE_RE.search(full_text))
         artifact_score = min(
             1.0,
             (0.45 if has_bullets else 0.0)
@@ -390,19 +382,12 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
             exec_sec is not None and 25 <= len(tokenize(exec_sec.content)) <= 260
         )
 
-        structure_norm = round(
-            max(
-                0.0,
-                min(
-                    1.0,
-                    0.35 * order_score
-                    + 0.25 * artifact_score
-                    + 0.20 * balance_score
-                    + (0.12 if starts_with_exec else 0.0)
-                    + (0.08 if exec_concise else 0.0),
-                ),
-            ),
-            4,
+        structure_norm = clamp_unit(
+            0.35 * order_score
+            + 0.25 * artifact_score
+            + 0.20 * balance_score
+            + (0.12 if starts_with_exec else 0.0)
+            + (0.08 if exec_concise else 0.0)
         )
         struct_strengths: list[str] = []
         struct_gaps: list[str] = []
@@ -486,17 +471,18 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
             req_weight = _PRIORITY_WEIGHT[req.priority]
             weighted_cov_den += req_weight
 
+            active_keywords = [kw for kw in req.required_keywords if kw.strip()]
             matched_kw: list[str] = []
             missing_kw: list[str] = []
-            for kw in req.required_keywords:
+            for kw in active_keywords:
                 if kw.lower() in full_low or lexical_overlap_recall(full_text, kw) >= 0.85:
                     matched_kw.append(kw)
                 else:
                     missing_kw.append(kw)
 
             kw_ratio = (
-                len(matched_kw) / len(req.required_keywords)
-                if req.required_keywords
+                len(matched_kw) / len(active_keywords)
+                if active_keywords
                 else lexical_overlap_recall(full_text, req.description)
             )
             desc_recall = lexical_overlap_recall(full_text, f"{req.title} {req.description}")
@@ -508,11 +494,11 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
                 sec_low = sec.content.lower()
                 sec_kw_hits = sum(
                     1
-                    for kw in req.required_keywords
+                    for kw in active_keywords
                     if kw.lower() in sec_low or lexical_overlap_recall(sec.content, kw) >= 0.85
                 )
                 sec_rec = lexical_overlap_recall(sec.content, f"{req.title} {req.description}")
-                if (req.required_keywords and sec_kw_hits >= max(1, len(req.required_keywords) // 2)) or sec_rec >= 0.40:
+                if (active_keywords and sec_kw_hits >= max(1, len(active_keywords) // 2)) or sec_rec >= 0.40:
                     matched_secs.append(sec.section_key)
                     if extract_numbers(sec.content):
                         quant_in_matched = True
@@ -522,15 +508,15 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
 
             raw_cov = (
                 0.70 * kw_ratio + 0.30 * desc_recall
-                if req.required_keywords
+                if active_keywords
                 else desc_recall
             )
             if not quant_ok:
                 raw_cov = max(0.0, raw_cov - 0.18)
                 failure_codes.append("MISSING_REQUIREMENT_QUANTIFICATION")
-            cov_score = round(max(0.0, min(1.0, raw_cov)), 4)
+            cov_score = clamp_unit(raw_cov)
 
-            if cov_score >= 0.72 and not (req.required_keywords and kw_ratio < 0.65) and quant_ok:
+            if cov_score >= 0.72 and not (active_keywords and kw_ratio < 0.65) and quant_ok:
                 cov_status = CoverageStatus.COVERED
                 note = f"Addressed in {', '.join(matched_secs) or 'proposal body'}."
             elif cov_score >= 0.35:
@@ -648,7 +634,7 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
                             f"Proposed budget (${proposal.proposed_budget_usd:,.0f}) exceeds "
                             f"RFP cap (${rfp.budget_cap_usd:,.0f}) by ${over_by:,.0f}."
                         ),
-                        recommended_action="Descoping optional items or re-phasing milestones to fit within the client budget ceiling.",
+                        recommended_action="Descope optional items or re-phase milestones to fit within the client budget ceiling.",
                     )
                 )
 
@@ -672,7 +658,7 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
                     )
                 )
 
-        alignment_norm = round(max(0.0, min(1.0, req_alignment_base - gate_penalty)), 4)
+        alignment_norm = clamp_unit(req_alignment_base - gate_penalty)
         covered_cnt = sum(1 for r in trace_rows if r.status == CoverageStatus.COVERED)
         align_strengths: list[str] = []
         align_gaps: list[str] = []
@@ -828,7 +814,7 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
         for res in results:
             for dim in res.dimensions:
                 chk_id, allowed_codes = dim_check_ids[dim.dimension]
-                codes = [c for c in res.failure_codes if c in allowed_codes]
+                codes = filter_failure_codes(res.failure_codes, allowed_codes)
                 has_blocker = any(
                     c
                     in {
@@ -868,12 +854,7 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
                     )
                 )
 
-        overall_score = round(
-            sum(r.normalized_score for r in results) / len(results), 4
-        )
-        passed, warned, failed, total = summarize_check_counts(checks)
-        status = derive_status(overall_score, failed, warned, pass_threshold=0.80, warn_threshold=0.55)
-
+        overall_score = safe_mean([r.normalized_score for r in results])
         ranked = sorted(results, key=lambda r: (-r.normalized_score, r.proposal_id))
         total_revs = sum(len(r.revision_feedback) for r in results)
         p0_total = sum(
@@ -882,11 +863,8 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
             for rev in r.revision_feedback
             if rev.priority == RevisionPriority.P0_BLOCKER
         )
-        labeled = [r for r in results if r.matches_expected is not None]
-        cal_acc = (
-            round(sum(1 for r in labeled if r.matches_expected) / len(labeled), 4)
-            if labeled
-            else None
+        cal_acc, cal_matched, cal_total = compute_calibration_accuracy(
+            r.matches_expected for r in results
         )
 
         notes = [
@@ -897,8 +875,7 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
         ]
         if cal_acc is not None:
             notes.append(
-                f"Readiness gate calibration: {sum(1 for r in labeled if r.matches_expected)}/"
-                f"{len(labeled)} ({cal_acc:.1%})."
+                f"Readiness gate calibration: {cal_matched}/{cal_total} ({cal_acc:.1%})."
             )
 
         summary_metrics = {
@@ -916,8 +893,8 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
             "do_not_submit_count": sum(
                 1 for r in results if r.readiness == ReadinessDecision.DO_NOT_SUBMIT
             ),
-            "mean_score_out_of_5": round(
-                sum(r.weighted_score_out_of_5 for r in results) / len(results), 2
+            "mean_score_out_of_5": safe_mean(
+                [r.weighted_score_out_of_5 for r in results], decimals=2
             ),
             "mean_normalized_score": overall_score,
             "total_revision_items": total_revs,
@@ -926,24 +903,12 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
             "calibration_accuracy": cal_acc,
         }
 
-        return ModuleReport(
-            module=self.module_name,
-            display_name=self.display_name,
-            generated_at=utc_now_iso(timestamp),
-            execution_mode=ExecutionMode.OFFLINE_DETERMINISTIC,
-            status=status,
-            score=overall_score,
-            passed_checks=passed,
-            warned_checks=warned,
-            failed_checks=failed,
-            total_checks=total,
-            fixture_source=fixture_source,
-            synthetic_data_used=dataset.metadata.synthetic_fixture,
-            fixture_notice=dataset.metadata.fixture_notice,
-            summary_metrics=summary_metrics,
-            failure_taxonomy_counts=count_failure_codes(checks),
-            notes=notes,
+        return self.build_report(
+            metadata=dataset.metadata,
             checks=checks,
+            score=overall_score,
+            summary_metrics=summary_metrics,
+            notes=notes,
             details={
                 "ranking": [
                     {
@@ -956,4 +921,8 @@ class ProposalRubricEvaluator(BaseEvaluator[ProposalRubricDataset]):
                 ],
                 "proposal_results": [r.model_dump(mode="json") for r in results],
             },
+            fixture_source=fixture_source,
+            timestamp=timestamp,
+            pass_threshold=0.80,
+            warn_threshold=0.55,
         )

@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import Field, model_validator
 
-from ai_eval_suite.core.base import FixtureMetadata, StrictModel
+from ai_eval_suite.core.base import FixtureMetadata, StrictModel, ensure_unique_ids
 
 
-class KnowledgeDomain(str, Enum):
+class KnowledgeDomain(StrEnum):
     """Four primary cross-domain evaluation verticals."""
 
     SCIENCE = "science"
@@ -18,7 +18,7 @@ class KnowledgeDomain(str, Enum):
     TECHNOLOGY = "technology"
 
 
-class SourceTier(str, Enum):
+class SourceTier(StrEnum):
     """Five-tier source credibility taxonomy (Tier 1 highest, Tier 5 lowest)."""
 
     TIER_1_AUTHORITATIVE = "tier_1"
@@ -28,7 +28,7 @@ class SourceTier(str, Enum):
     TIER_5_UNRELIABLE = "tier_5"
 
 
-class SourceType(str, Enum):
+class SourceType(StrEnum):
     """Controlled vocabulary describing publication / document genre."""
 
     PEER_REVIEWED_JOURNAL = "peer_reviewed_journal"
@@ -49,7 +49,7 @@ class SourceType(str, Enum):
     UNVERIFIABLE = "unverifiable"
 
 
-class SourceStance(str, Enum):
+class SourceStance(StrEnum):
     """Relationship between a cited source's excerpt and the claim under audit."""
 
     DIRECT_SUPPORT = "direct_support"
@@ -58,7 +58,7 @@ class SourceStance(str, Enum):
     NEUTRAL = "neutral"
 
 
-class EpistemicStatus(str, Enum):
+class EpistemicStatus(StrEnum):
     """Epistemic classification distinguishing verified evidence from inference or unverified claims."""
 
     VERIFIED_EVIDENCE = "verified_evidence"
@@ -68,7 +68,7 @@ class EpistemicStatus(str, Enum):
     CONTRADICTED_CLAIM = "contradicted_claim"
 
 
-class StatedCertainty(str, Enum):
+class StatedCertainty(StrEnum):
     """How strongly the claim text presents itself."""
 
     DEFINITIVE = "definitive"
@@ -109,6 +109,15 @@ class DomainClaim(StrictModel):
     )
     sources: list[SourceRecord] = Field(default_factory=list)
     expected_epistemic_status: EpistemicStatus | None = None
+
+    @model_validator(mode="after")
+    def _validate_unique_sources(self) -> DomainClaim:
+        ensure_unique_ids(
+            (s.source_id for s in self.sources),
+            "source_id",
+            context=f"Claim '{self.claim_id}'",
+        )
+        return self
 
 
 class DomainRubricProfile(StrictModel):
@@ -196,6 +205,28 @@ class CredibilityRubricConfig(StrictModel):
     verified_credibility_threshold: float = Field(default=0.72, ge=0.0, le=1.0)
     credible_source_threshold: float = Field(default=0.50, ge=0.0, le=1.0)
 
+    @model_validator(mode="after")
+    def _validate_rubric(self) -> CredibilityRubricConfig:
+        if self.credible_source_threshold > self.verified_credibility_threshold:
+            raise ValueError(
+                "credible_source_threshold cannot exceed verified_credibility_threshold."
+            )
+        t1 = self.tier_cutoffs.get("tier_1", 0.88)
+        t2 = self.tier_cutoffs.get("tier_2", 0.72)
+        t3 = self.tier_cutoffs.get("tier_3", 0.50)
+        t4 = self.tier_cutoffs.get("tier_4", 0.25)
+        if not (1.0 >= t1 >= t2 >= t3 >= t4 >= 0.0):
+            raise ValueError(
+                "tier_cutoffs must be monotonically non-increasing within [0.0, 1.0] "
+                "(tier_1 >= tier_2 >= tier_3 >= tier_4)."
+            )
+        for src_type, score in self.base_type_scores.items():
+            if not (0.0 <= score <= 1.0):
+                raise ValueError(
+                    f"base_type_scores['{src_type.value}'] must be within [0.0, 1.0], got {score}."
+                )
+        return self
+
 
 class SourceScoreDetail(StrictModel):
     """Per-source credibility score breakdown."""
@@ -243,9 +274,5 @@ class SourceReliabilityDataset(StrictModel):
 
     @model_validator(mode="after")
     def _validate_unique_ids(self) -> SourceReliabilityDataset:
-        seen: set[str] = set()
-        for c in self.claims:
-            if c.claim_id in seen:
-                raise ValueError(f"Duplicate claim_id detected: '{c.claim_id}'.")
-            seen.add(c.claim_id)
+        ensure_unique_ids((c.claim_id for c in self.claims), "claim_id")
         return self

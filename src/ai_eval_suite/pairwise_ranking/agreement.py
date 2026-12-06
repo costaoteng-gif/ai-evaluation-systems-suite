@@ -25,6 +25,12 @@ def _is_numeric_label(value: LabelValue) -> bool:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def _validate_finite_labels(values: Sequence[LabelValue | None]) -> None:
+    for val in values:
+        if isinstance(val, float) and not math.isfinite(val):
+            raise ValueError(f"Non-finite numeric rating label rejected: {val!r}.")
+
+
 def _canonical_key(value: LabelValue) -> str:
     if isinstance(value, float) and value.is_integer():
         return str(int(value))
@@ -141,6 +147,10 @@ def compute_cohens_kappa(
     )
     if len(resolved_ids) != total_items:
         raise ValueError("item_ids length must match rater sequence length.")
+    _validate_finite_labels(rater_a)
+    _validate_finite_labels(rater_b)
+    if categories is not None:
+        _validate_finite_labels(categories)
 
     valid_pairs: list[tuple[str, LabelValue, LabelValue]] = []
     for iid, va, vb in zip(resolved_ids, rater_a, rater_b, strict=True):
@@ -381,6 +391,10 @@ def compute_krippendorffs_alpha(
     )
     if len(resolved_ids) != total_units:
         raise ValueError("item_ids length must match number of rated units.")
+    for seq in rater_annotations.values():
+        _validate_finite_labels(seq)
+    if categories is not None:
+        _validate_finite_labels(categories)
 
     missing_entries = 0
     pairable_unit_values: list[tuple[str, dict[str, LabelValue | None], list[LabelValue]]] = []
@@ -545,7 +559,7 @@ def compute_krippendorffs_alpha(
         )
     elif alpha < 0.800:
         notes.append(
-            "Reliability sits in the tentative zone (0.667–0.799); adjudicate edge cases "
+            "Reliability sits in the tentative zone (0.667-0.799); adjudicate edge cases "
             "before treating annotations as gold benchmarks."
         )
     else:
@@ -600,6 +614,12 @@ def compute_bradley_terry_ratings(
         Small symmetric virtual tie weight per unordered model pair preventing divergence
         on undefeated models or disconnected match graphs.
     """
+    if prior_strength < 0.0 or not math.isfinite(prior_strength):
+        raise ValueError(f"prior_strength must be finite and >= 0.0, got {prior_strength!r}.")
+    if max_iter < 1:
+        raise ValueError(f"max_iter must be >= 1, got {max_iter!r}.")
+    if tol <= 0.0 or not math.isfinite(tol):
+        raise ValueError(f"tol must be finite and > 0.0, got {tol!r}.")
     if not matches:
         return []
 
@@ -621,6 +641,8 @@ def compute_bradley_terry_ratings(
                     win_mat[i][j] = prior_strength
 
     for ma, mb, winner in matches:
+        if winner not in {"A", "B", "tie"}:
+            raise ValueError(f"Invalid match winner {winner!r}; expected 'A', 'B', or 'tie'.")
         ia, ib = idx[ma], idx[mb]
         if ia == ib:
             continue
@@ -691,7 +713,7 @@ def compute_bradley_terry_ratings(
         ratings.append(
             BradleyTerryRating(
                 model=model,
-                strength=round(s, 4),
+                strength=max(1e-6, round(s, 4)),
                 elo_rating=round(elo, 2),
                 normalized_rating=round(norm, 2),
                 wins=round(raw_wins[i], 2),

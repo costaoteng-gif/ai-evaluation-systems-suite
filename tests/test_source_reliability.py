@@ -78,3 +78,30 @@ def test_no_sources_staleness_and_custom_rubric() -> None:
     assert infer_stated_certainty("Results might possibly improve latency.") == StatedCertainty.SPECULATIVE
     assert infer_stated_certainty("Data suggests throughput likely increases.") == StatedCertainty.HEDGED
     assert infer_stated_certainty("This method conclusively proves superiority.") == StatedCertainty.DEFINITIVE
+
+
+def test_source_reliability_partial_domain_profiles_and_tier_validation() -> None:
+    import pytest
+    from pydantic import ValidationError
+
+    from ai_eval_suite.source_reliability import CredibilityRubricConfig
+
+    with pytest.raises(ValidationError):
+        CredibilityRubricConfig(tier1_min=0.5, tier2_min=0.7, tier3_min=0.3)
+
+    sparse_rubric = CredibilityRubricConfig(domain_profiles={})
+    doc = SourceRecord(
+        source_id="DOC-1",
+        title="Peer Reviewed Study",
+        publisher="Journal",
+        source_type=SourceType.PEER_REVIEWED_JOURNAL,
+        publication_year=2026,
+        is_primary=True,
+        stance=SourceStance.DIRECT_SUPPORT,
+        excerpt="Controlled experiment verified latency reduction of 15%.",
+    )
+    detail = SourceReliabilityEvaluator().score_source(
+        doc, "Latency decreased by 15%.", KnowledgeDomain.TECHNOLOGY, sparse_rubric
+    )
+    assert 0.0 <= detail.final_credibility <= 1.0
+

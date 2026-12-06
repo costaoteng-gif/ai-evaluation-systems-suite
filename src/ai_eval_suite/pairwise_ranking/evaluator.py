@@ -16,12 +16,12 @@ from ai_eval_suite.core.base import (
     ExecutionMode,
     ModuleReport,
     Severity,
-    count_failure_codes,
-    derive_status,
-    summarize_check_counts,
-    utc_now_iso,
+    clamp_unit,
+    safe_mean,
 )
 from ai_eval_suite.core.text import (
+    count_bullet_lines,
+    count_numbered_lines,
     extract_ngrams,
     extract_numbers,
     f1_overlap,
@@ -119,17 +119,11 @@ def _check_format(response: str, expected: ExpectedFormat) -> tuple[bool, str]:
     if expected == ExpectedFormat.ANY:
         return True, "no specific format required"
     if expected == ExpectedFormat.BULLETS:
-        bullet_lines = [
-            ln for ln in stripped.splitlines() if re.match(r"^\s*[-*•]\s+\S", ln)
-        ]
-        ok = len(bullet_lines) >= 2
-        return ok, f"found {len(bullet_lines)} bullet line(s)"
+        count = count_bullet_lines(stripped)
+        return count >= 2, f"found {count} bullet line(s)"
     if expected == ExpectedFormat.NUMBERED:
-        num_lines = [
-            ln for ln in stripped.splitlines() if re.match(r"^\s*\d+[.)]\s+\S", ln)
-        ]
-        ok = len(num_lines) >= 2
-        return ok, f"found {len(num_lines)} numbered line(s)"
+        count = count_numbered_lines(stripped)
+        return count >= 2, f"found {count} numbered line(s)"
     if expected == ExpectedFormat.JSON:
         candidate = stripped
         if candidate.startswith("```"):
@@ -141,18 +135,16 @@ def _check_format(response: str, expected: ExpectedFormat) -> tuple[bool, str]:
             return False, "invalid JSON payload"
     if expected == ExpectedFormat.SINGLE_PARAGRAPH:
         paragraphs = [p for p in re.split(r"\n\s*\n", stripped) if p.strip()]
-        ok = len(paragraphs) == 1
-        return ok, f"found {len(paragraphs)} paragraph(s)"
+        return len(paragraphs) == 1, f"found {len(paragraphs)} paragraph(s)"
     return True, "ok"
 
 
 def _extract_prose_for_analysis(response: str) -> str:
     """Unpack JSON string values into sentences when evaluating structured JSON responses."""
-    stripped = response.strip()
-    candidate = stripped
+    candidate = response.strip()
     if candidate.startswith("```"):
         candidate = re.sub(r"^```(?:json)?\s*|\s*```$", "", candidate, flags=re.IGNORECASE).strip()
-    if candidate.startswith("{") or candidate.startswith("["):
+    if candidate.startswith(("{", "[")):
         try:
             parsed = json.loads(candidate)
         except json.JSONDecodeError:
@@ -205,9 +197,9 @@ def _score_fact_coverage(response: str, facts: list[str]) -> tuple[float, int, i
         num_ok_clause = _numeric_recall(best_clause or prose, fact) >= 0.99
         num_ok_full = _numeric_recall(prose, fact) >= 0.99
         if best_recall >= 0.50:
-            if best_recall >= 0.65 and (has_negation(best_clause) != has_negation(fact)):
-                contradicted += 1
-            elif not num_ok_clause and not num_ok_full:
+            if (
+                best_recall >= 0.65 and has_negation(best_clause) != has_negation(fact)
+            ) or (not num_ok_clause and not num_ok_full):
                 contradicted += 1
             else:
                 covered += 1
@@ -531,6 +523,7 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
         weight_map = weight_cfg.as_dict()
         ref_cmp = self._compare_to_reference(ex)
 
+        ext_winner_override: PairwiseVerdict | None = None
         if self.judge_adapter is not None:
             ext_resp = self.judge_adapter.judge_pair(
                 PairwiseJudgeRequest(
@@ -544,12 +537,15 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
             )
             scores_a = {c: _clamp_rubric(ext_resp.scores_a.get(c.value, 3.0)) for c in RubricCriterion}
             scores_b = {c: _clamp_rubric(ext_resp.scores_b.get(c.value, 3.0)) for c in RubricCriterion}
-            notes_a = {c: f"adapter={ext_resp.adapter_name}" for c in RubricCriterion}
-            notes_b = {c: f"adapter={ext_resp.adapter_name}" for c in RubricCriterion}
+            adapter_note = f"adapter={ext_resp.adapter_name}"
+            notes_a = dict.fromkeys(RubricCriterion, adapter_note)
+            notes_b = dict.fromkeys(RubricCriterion, adapter_note)
             flags_a: list[str] = []
             flags_b: list[str] = []
             judge_source = f"adapter:{ext_resp.adapter_name}"
             ext_rationale = ext_resp.rationale
+            if not ext_resp.scores_a and not ext_resp.scores_b:
+                ext_winner_override = PairwiseVerdict(ext_resp.winner)
         else:
             scores_a, notes_a, flags_a = self._score_single_response(
                 ex,
@@ -602,7 +598,14 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
         weighted_b = round(weighted_b, 4)
         margin = round(abs(weighted_a - weighted_b), 4)
 
-        if margin <= tie_margin:
+        if ext_winner_override is not None:
+            winner = ext_winner_override
+            winning_model = (
+                ex.model_a
+                if winner == PairwiseVerdict.A
+                else (ex.model_b if winner == PairwiseVerdict.B else "tie")
+            )
+        elif margin <= tie_margin:
             winner = PairwiseVerdict.TIE
             winning_model = "tie"
         elif weighted_a > weighted_b:
@@ -780,7 +783,9 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
                 categories=study.categories,
             )
 
-            weighting: str = "quadratic" if study.level == "ordinal" else "unweighted"
+            weighting: Literal["unweighted", "quadratic"] = (
+                "quadratic" if study.level == "ordinal" else "unweighted"
+            )
             pairwise_kappas = []
             for ra, rb in combinations(sorted(study.raters.keys()), 2):
                 k_res = compute_cohens_kappa(
@@ -788,7 +793,7 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
                     study.raters[rb],
                     item_ids=study.item_ids,
                     categories=study.categories,
-                    weighting=weighting,  # type: ignore[arg-type]
+                    weighting=weighting,
                     rater_a_name=ra,
                     rater_b_name=rb,
                 )
@@ -807,7 +812,7 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
                     k_codes.append("IAA_INSUFFICIENT_DATA")
                 else:
                     assert k_res.kappa is not None
-                    k_score = round(max(0.0, min(1.0, k_res.kappa)), 4)
+                    k_score = clamp_unit(k_res.kappa)
                     if k_res.kappa >= self.min_iaa_kappa:
                         k_status = CheckStatus.PASS
                         k_sev = Severity.INFO
@@ -854,7 +859,7 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
                 a_codes.append("IAA_INSUFFICIENT_DATA")
             else:
                 assert alpha_res.alpha is not None
-                a_score = round(max(0.0, min(1.0, alpha_res.alpha)), 4)
+                a_score = clamp_unit(alpha_res.alpha)
                 if alpha_res.alpha >= 0.80:
                     a_status = CheckStatus.PASS
                     a_sev = Severity.INFO
@@ -899,10 +904,7 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
                 }
             )
 
-        passed, warned, failed, total = summarize_check_counts(checks)
-        overall_score = round(sum(c.score for c in checks) / total, 4) if total else 0.0
-        status = derive_status(overall_score, failed, warned, pass_threshold=0.80, warn_threshold=0.55)
-
+        overall_score = safe_mean([c.score for c in checks])
         ties = sum(1 for j in judgments if j.winner == PairwiseVerdict.TIE)
         labeled_matches = sum(1 for j in judgments if j.matches_expected is True)
         labeled_total = sum(1 for j in judgments if j.matches_expected is not None)
@@ -919,33 +921,15 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
             "models_ranked": len(bt_ratings),
             "top_model": bt_ratings[0].model if bt_ratings else None,
             "iaa_studies_evaluated": len(iaa_reports),
-            "mean_pair_margin": (
-                round(sum(j.margin for j in judgments) / len(judgments), 4) if judgments else 0.0
-            ),
+            "mean_pair_margin": safe_mean([j.margin for j in judgments]),
         }
 
-        return ModuleReport(
-            module=self.module_name,
-            display_name=self.display_name,
-            generated_at=utc_now_iso(timestamp),
-            execution_mode=(
-                ExecutionMode.EXTERNAL_ADAPTER
-                if self.judge_adapter is not None
-                else ExecutionMode.OFFLINE_DETERMINISTIC
-            ),
-            status=status,
-            score=overall_score,
-            passed_checks=passed,
-            warned_checks=warned,
-            failed_checks=failed,
-            total_checks=total,
-            fixture_source=fixture_source,
-            synthetic_data_used=dataset.metadata.synthetic_fixture,
-            fixture_notice=dataset.metadata.fixture_notice,
-            summary_metrics=summary_metrics,
-            failure_taxonomy_counts=count_failure_codes(checks),
-            notes=notes,
+        return self.build_report(
+            metadata=dataset.metadata,
             checks=checks,
+            score=overall_score,
+            summary_metrics=summary_metrics,
+            notes=notes,
             details={
                 "judgments": [j.model_dump(mode="json") for j in judgments],
                 "bradley_terry_leaderboard": [r.model_dump(mode="json") for r in bt_ratings],
@@ -954,4 +938,13 @@ class PairwiseRankingEvaluator(BaseEvaluator[PairwiseRankingDataset]):
                 ),
                 "iaa_studies": iaa_reports,
             },
+            fixture_source=fixture_source,
+            timestamp=timestamp,
+            execution_mode=(
+                ExecutionMode.EXTERNAL_ADAPTER
+                if self.judge_adapter is not None
+                else ExecutionMode.OFFLINE_DETERMINISTIC
+            ),
+            pass_threshold=0.80,
+            warn_threshold=0.55,
         )

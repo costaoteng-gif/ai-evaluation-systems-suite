@@ -8,7 +8,7 @@ A typed, modular, production-grade Python package (`src/ai_eval_suite/`) spannin
 
 ## Key Engineering Features
 
-- **Zero API keys, 100% offline execution:** Built on Python 3.11+ standard library (`sqlite3`, `ast`, `math`, `re`, `argparse`) plus strict runtime validation via `pydantic>=2.5.0` (`extra="forbid"`).
+- **Zero API keys, 100% offline execution:** Built on Python 3.11+ standard library (`sqlite3`, `ast`, `math`, `re`, `argparse`) plus strict runtime validation via `pydantic>=2.5.0` (`extra="forbid"`, `allow_inf_nan=False`).
 - **7 unified domain modules:** Pairwise preference ranking & IAA, RAG groundedness verification, adversarial red-teaming, quantitative/financial reasoning (Python + SQLite), cross-domain source reliability, data quality & schema validation (Python + SQLite), and proposal/RFP rubric evaluation.
 - **Explicit failure taxonomies:** Every module maps findings to canonical failure codes, severity tiers (`info`, `low`, `medium`, `high`, `critical`), and structured rationales.
 - **Reproducible audit reports:** Canonical sorted-key JSON and executive-ready Markdown reports (`--timestamp` pinning produces byte-identical output across repeated runs).
@@ -41,6 +41,7 @@ ai-evaluation-systems-suite/
 │   │   ├── base.py                    # Strict Pydantic models, statuses & `BaseEvaluator`
 │   │   ├── fixtures.py                # Deterministic fixture generator & loader
 │   │   ├── reporting.py               # Deterministic JSON & Markdown report renderers
+│   │   ├── sql.py                     # Shared read-only SQLite execution & identifier quoting
 │   │   └── text.py                    # Deterministic offline text/NLP utilities
 │   ├── pairwise_ranking/              # Module 1: Preference rubric, kappa, alpha, Bradley-Terry
 │   ├── rag_verification/              # Module 2: Groundedness, citations, spans & claims
@@ -130,7 +131,7 @@ ai-eval generate-fixtures --output-dir data/samples
 python -m ai_eval_suite.cli run --all
 ```
 
-> **Note on exit codes:** `ai-eval run` returns `0` whenever evaluation completes cleanly (note that the bundled synthetic fixtures intentionally include defective, hallucinated, and adversarial cases to demonstrate failure-taxonomy detection). Pass `--fail-on-findings` to return exit code `2` when any module evaluates to `FAIL`. Invalid files or Pydantic schema errors return exit code `1`.
+> **Note on exit codes:** `ai-eval run` returns `0` whenever evaluation completes cleanly (note that the bundled synthetic fixtures intentionally include defective, hallucinated, and adversarial cases to demonstrate failure-taxonomy detection). Exit code `2` indicates either `--fail-on-findings` triggered on a `FAIL` module or invalid CLI arguments (e.g., a blank `--timestamp`). Invalid files, I/O errors, or Pydantic schema errors return exit code `1`.
 
 ---
 
@@ -190,7 +191,7 @@ evaluator = PairwiseRankingEvaluator(judge_adapter=MyCustomJudge())
 
 ---
 
-## Running Tests
+## Running Tests & Quality Checks
 
 ```bash
 # Run full test suite (all 7 modules, edge cases, textbook IAA checks, CLI, reporting)
@@ -198,6 +199,10 @@ pytest -v
 
 # Run a single module's test file
 pytest -v tests/test_pairwise_ranking.py
+
+# Optional static checks (configured in pyproject.toml)
+ruff check
+mypy
 ```
 
 ---

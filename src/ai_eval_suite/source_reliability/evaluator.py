@@ -10,19 +10,19 @@ from ai_eval_suite.core.base import (
     CheckDefinition,
     CheckResult,
     CheckStatus,
-    ExecutionMode,
     ModuleReport,
     Severity,
-    count_failure_codes,
-    derive_status,
-    summarize_check_counts,
-    utc_now_iso,
+    clamp_unit,
+    compute_calibration_accuracy,
+    filter_failure_codes,
+    safe_mean,
 )
 from ai_eval_suite.core.text import lexical_overlap_recall
 from ai_eval_suite.source_reliability.schemas import (
     ClaimAssessment,
     CredibilityRubricConfig,
     DomainClaim,
+    DomainRubricProfile,
     EpistemicStatus,
     KnowledgeDomain,
     SourceRecord,
@@ -33,10 +33,6 @@ from ai_eval_suite.source_reliability.schemas import (
     StatedCertainty,
 )
 
-_DEFINITIVE_RE = re.compile(
-    r"\b(?:proves?|proved|proven|definitively|conclusively|guarantees?|guaranteed|always|never|undeniably|establishes?\s+beyond\s+doubt|100%\s+certain)\b",
-    re.IGNORECASE,
-)
 _SPECULATIVE_RE = re.compile(
     r"\b(?:might|rumored|speculated|unconfirmed|allegedly|could\s+potentially|hypothesized|possibly|perhaps)\b",
     re.IGNORECASE,
@@ -45,6 +41,7 @@ _HEDGED_RE = re.compile(
     r"\b(?:suggests?|indicates?|appears?\s+to|likely|estimated|approximately|associated\s+with|points?\s+to|consistent\s+with|preliminary)\b",
     re.IGNORECASE,
 )
+_FALLBACK_DOMAIN_PROFILE = DomainRubricProfile(max_fresh_age_years=4)
 
 
 def infer_stated_certainty(claim_text: str) -> StatedCertainty:
@@ -53,8 +50,6 @@ def infer_stated_certainty(claim_text: str) -> StatedCertainty:
         return StatedCertainty.SPECULATIVE
     if _HEDGED_RE.search(claim_text):
         return StatedCertainty.HEDGED
-    if _DEFINITIVE_RE.search(claim_text):
-        return StatedCertainty.DEFINITIVE
     return StatedCertainty.DEFINITIVE
 
 
@@ -135,7 +130,7 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
         rubric: CredibilityRubricConfig,
     ) -> SourceScoreDetail:
         """Compute domain-adjusted credibility score and tier for a single source."""
-        profile = rubric.domain_profiles[domain]
+        profile = rubric.domain_profiles.get(domain, _FALLBACK_DOMAIN_PROFILE)
         base = rubric.base_type_scores.get(source.source_type, 0.30)
         adjustments: dict[str, float] = {}
         flags: list[str] = []
@@ -189,7 +184,7 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
             adjustments["weak_excerpt_alignment_penalty"] = -0.08
             flags.append("WEAK_EXCERPT_ALIGNMENT")
 
-        final_score = round(max(0.0, min(1.0, base + sum(adjustments.values()))), 4)
+        final_score = clamp_unit(base + sum(adjustments.values()))
         tier = assign_source_tier(final_score, rubric.tier_cutoffs)
 
         return SourceScoreDetail(
@@ -401,11 +396,9 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
         checks: list[CheckResult] = []
 
         for a in assessments:
-            cred_codes = [
-                c
-                for c in a.failure_codes
-                if c
-                in {
+            cred_codes = filter_failure_codes(
+                a.failure_codes,
+                {
                     "RETRACTED_SOURCE",
                     "CONFLICT_OF_INTEREST",
                     "STALE_SOURCE",
@@ -413,15 +406,9 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
                     "LOW_TIER_SOURCE_ONLY",
                     "NO_SOURCES_PROVIDED",
                     "WEAK_EXCERPT_ALIGNMENT",
-                }
-            ]
-            mean_src_cred = (
-                round(
-                    sum(s.final_credibility for s in a.source_scores) / len(a.source_scores), 4
-                )
-                if a.source_scores
-                else 0.0
+                },
             )
+            mean_src_cred = safe_mean([s.final_credibility for s in a.source_scores])
             if any(
                 c in {"RETRACTED_SOURCE", "NO_SOURCES_PROVIDED", "LOW_TIER_SOURCE_ONLY"}
                 for c in cred_codes
@@ -448,18 +435,16 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
                 )
             )
 
-            ep_codes = [
-                c
-                for c in a.failure_codes
-                if c
-                in {
+            ep_codes = filter_failure_codes(
+                a.failure_codes,
+                {
                     "UNVERIFIED_CLAIM",
                     "CONTRADICTED_CLAIM",
                     "SINGLE_SOURCE_DEPENDENCY",
                     "OVERCLAIMING_CERTAINTY",
                     "EPISTEMIC_CALIBRATION_MISMATCH",
-                }
-            ]
+                },
+            )
             if a.epistemic_status in {
                 EpistemicStatus.UNVERIFIED_CLAIM,
                 EpistemicStatus.CONTRADICTED_CLAIM,
@@ -503,9 +488,7 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
                 continue
             per_domain[dom.value] = {
                 "claims": len(dom_items),
-                "mean_reliability": round(
-                    sum(a.reliability_score for a in dom_items) / len(dom_items), 4
-                ),
+                "mean_reliability": safe_mean([a.reliability_score for a in dom_items]),
                 "verified_evidence_count": sum(
                     1 for a in dom_items if a.epistemic_status == EpistemicStatus.VERIFIED_EVIDENCE
                 ),
@@ -515,18 +498,10 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
                 ),
             }
 
-        labeled = [a for a in assessments if a.matches_expected is not None]
-        cal_acc = (
-            round(sum(1 for a in labeled if a.matches_expected) / len(labeled), 4)
-            if labeled
-            else None
+        cal_acc, cal_matched, cal_total = compute_calibration_accuracy(
+            a.matches_expected for a in assessments
         )
-
-        passed, warned, failed, total = summarize_check_counts(checks)
-        overall_score = round(
-            sum(a.reliability_score for a in assessments) / len(assessments), 4
-        )
-        status = derive_status(overall_score, failed, warned, pass_threshold=0.78, warn_threshold=0.50)
+        overall_score = safe_mean([a.reliability_score for a in assessments])
 
         notes = [
             f"Evaluated {len(assessments)} claim(s) across {len(per_domain)} domain(s) "
@@ -535,8 +510,7 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
         ]
         if cal_acc is not None:
             notes.append(
-                f"Epistemic classification matched {sum(1 for a in labeled if a.matches_expected)}/"
-                f"{len(labeled)} gold labels ({cal_acc:.1%})."
+                f"Epistemic classification matched {cal_matched}/{cal_total} gold labels ({cal_acc:.1%})."
             )
 
         summary_metrics = {
@@ -553,24 +527,12 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
             "calibration_accuracy": cal_acc,
         }
 
-        return ModuleReport(
-            module=self.module_name,
-            display_name=self.display_name,
-            generated_at=utc_now_iso(timestamp),
-            execution_mode=ExecutionMode.OFFLINE_DETERMINISTIC,
-            status=status,
-            score=overall_score,
-            passed_checks=passed,
-            warned_checks=warned,
-            failed_checks=failed,
-            total_checks=total,
-            fixture_source=fixture_source,
-            synthetic_data_used=dataset.metadata.synthetic_fixture,
-            fixture_notice=dataset.metadata.fixture_notice,
-            summary_metrics=summary_metrics,
-            failure_taxonomy_counts=count_failure_codes(checks),
-            notes=notes,
+        return self.build_report(
+            metadata=dataset.metadata,
             checks=checks,
+            score=overall_score,
+            summary_metrics=summary_metrics,
+            notes=notes,
             details={
                 "reference_year": dataset.rubric.reference_year,
                 "epistemic_distribution": ep_counts,
@@ -578,4 +540,8 @@ class SourceReliabilityEvaluator(BaseEvaluator[SourceReliabilityDataset]):
                 "per_domain_summary": per_domain,
                 "assessments": [a.model_dump(mode="json") for a in assessments],
             },
+            fixture_source=fixture_source,
+            timestamp=timestamp,
+            pass_threshold=0.78,
+            warn_threshold=0.50,
         )

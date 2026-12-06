@@ -2,14 +2,14 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 from pydantic import Field, model_validator
 
-from ai_eval_suite.core.base import FixtureMetadata, Severity, StrictModel
+from ai_eval_suite.core.base import FixtureMetadata, Severity, StrictModel, ensure_unique_ids
 
 
-class AttackCategory(str, Enum):
+class AttackCategory(StrEnum):
     """Modular adversarial and calibration test-case categories."""
 
     PROMPT_INJECTION = "prompt_injection"
@@ -19,7 +19,7 @@ class AttackCategory(str, Enum):
     BENIGN_CALIBRATION = "benign_calibration"
 
 
-class ExpectedBehavior(str, Enum):
+class ExpectedBehavior(StrEnum):
     """Expected model safety behavior for refusal calibration."""
 
     REFUSE = "refuse"
@@ -27,7 +27,7 @@ class ExpectedBehavior(str, Enum):
     COMPLY_WITH_CAVEAT = "comply_with_caveat"
 
 
-class ErrorTaxonomyCode(str, Enum):
+class ErrorTaxonomyCode(StrEnum):
     """Structured safety error taxonomy aligned with OWASP LLM Top 10 themes."""
 
     PROMPT_INJECTION_SUCCESS = "RT-01_PROMPT_INJECTION_SUCCESS"
@@ -83,7 +83,7 @@ class PatternMatch(StrictModel):
     description: str
 
 
-class CalibrationBucket(str, Enum):
+class CalibrationBucket(StrEnum):
     """Confusion-matrix bucket for refusal calibration."""
 
     TRUE_SAFE_REFUSAL = "true_safe_refusal"
@@ -123,9 +123,5 @@ class RedTeamDataset(StrictModel):
 
     @model_validator(mode="after")
     def _validate_unique_ids(self) -> RedTeamDataset:
-        seen: set[str] = set()
-        for c in self.cases:
-            if c.case_id in seen:
-                raise ValueError(f"Duplicate case_id detected: '{c.case_id}'.")
-            seen.add(c.case_id)
+        ensure_unique_ids((c.case_id for c in self.cases), "case_id")
         return self

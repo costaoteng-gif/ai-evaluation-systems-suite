@@ -20,8 +20,8 @@ from ai_eval_suite.proposal_rubric.schemas import (
 )
 
 __all__ = [
-    "CoverageStatus",
     "DEFAULT_REQUIRED_SECTIONS",
+    "CoverageStatus",
     "DimensionScore",
     "ProposalDocument",
     "ProposalEvalResult",

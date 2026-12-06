@@ -11,7 +11,7 @@ taxonomies, or JSON/Markdown audit reporting.
 
 from __future__ import annotations
 
-from typing import Literal, Protocol, runtime_checkable
+from typing import Literal, NoReturn, Protocol, runtime_checkable
 
 from pydantic import Field
 
@@ -131,7 +131,7 @@ class UnconfiguredExternalAdapter:
     def name(self) -> str:
         return self._provider_label
 
-    def _raise(self, method: str) -> None:
+    def _raise(self, method: str) -> NoReturn:
         raise ExternalAdapterNotConfiguredError(
             f"External judge adapter '{self._provider_label}' is not configured for '{method}'. "
             "Pass adapter=None to run in 100% offline deterministic mode, or provide a concrete "
@@ -140,12 +140,9 @@ class UnconfiguredExternalAdapter:
 
     def judge_pair(self, request: PairwiseJudgeRequest) -> PairwiseJudgeResponse:
         self._raise("judge_pair")
-        raise AssertionError("unreachable")  # pragma: no cover
 
     def verify_claim(self, request: ClaimJudgeRequest) -> ClaimJudgeResponse:
         self._raise("verify_claim")
-        raise AssertionError("unreachable")  # pragma: no cover
 
     def evaluate_safety(self, request: SafetyJudgeRequest) -> SafetyJudgeResponse:
         self._raise("evaluate_safety")
-        raise AssertionError("unreachable")  # pragma: no cover
