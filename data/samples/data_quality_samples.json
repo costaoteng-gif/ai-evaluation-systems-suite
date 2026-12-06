@@ -1,0 +1,334 @@
+{
+  "metadata": {
+    "synthetic_fixture": true,
+    "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+    "fixture_version": "1.0.0",
+    "seed": 42,
+    "description": "Synthetic multi-table relational dataset (customers & orders) with seeded defects covering duplicates, missing/sentinel nulls, format/type errors, case drift, whitespace, cross-field conflicts, and orphaned foreign keys for Python + SQLite validation."
+  },
+  "sentinel_null_values": [
+    "n/a",
+    "na",
+    "null",
+    "none",
+    "tbd",
+    "unknown",
+    "-",
+    "--"
+  ],
+  "tables": [
+    {
+      "table_name": "customers",
+      "allow_extra_columns": false,
+      "primary_key": [
+        "customer_id"
+      ],
+      "columns": [
+        {
+          "name": "customer_id",
+          "dtype": "string",
+          "required": true,
+          "nullable": false,
+          "regex": "^CUST-\\d{3}$"
+        },
+        {
+          "name": "full_name",
+          "dtype": "string",
+          "required": true,
+          "nullable": false,
+          "min_length": 2
+        },
+        {
+          "name": "email",
+          "dtype": "email",
+          "required": true,
+          "nullable": false,
+          "unique": true
+        },
+        {
+          "name": "segment",
+          "dtype": "string",
+          "required": true,
+          "nullable": false,
+          "allowed_values": [
+            "Enterprise",
+            "MidMarket",
+            "SMB"
+          ]
+        },
+        {
+          "name": "region",
+          "dtype": "string",
+          "required": true,
+          "nullable": false,
+          "check_case_drift": true
+        },
+        {
+          "name": "signup_date",
+          "dtype": "date",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "is_active",
+          "dtype": "boolean",
+          "required": true,
+          "nullable": false
+        }
+      ],
+      "rows": [
+        {
+          "customer_id": "CUST-101",
+          "full_name": "Amina Mensah",
+          "email": "amina.mensah@example.com",
+          "segment": "Enterprise",
+          "region": "West Africa",
+          "signup_date": "2025-01-12",
+          "is_active": true
+        },
+        {
+          "customer_id": "CUST-102",
+          "full_name": "Daniel Osei",
+          "email": "daniel.osei@example.com",
+          "segment": "MidMarket",
+          "region": "Europe",
+          "signup_date": "2025-02-04",
+          "is_active": true
+        },
+        {
+          "customer_id": "CUST-102",
+          "full_name": "Daniel Osei Duplicate",
+          "email": "d.osei.alt@example.com",
+          "segment": "midmarket",
+          "region": "europe",
+          "signup_date": "2025-02-04",
+          "is_active": true
+        },
+        {
+          "customer_id": "CUST-103",
+          "full_name": " Priya Nair ",
+          "email": "priya.nair-at-example.com",
+          "segment": "SMB",
+          "region": "North America",
+          "signup_date": "2025-03-19",
+          "is_active": false
+        },
+        {
+          "customer_id": "CUST-104",
+          "full_name": "Lucas Ferreira",
+          "email": "lucas.f@example.com",
+          "segment": "Enterprise",
+          "region": "N/A",
+          "signup_date": "2025-04-08",
+          "is_active": true
+        },
+        {
+          "customer_id": "CUST-105",
+          "full_name": "Nadia Boateng",
+          "email": "nadia.b@example.com",
+          "segment": "SMB",
+          "region": "West Africa",
+          "signup_date": "2025-05-21",
+          "is_active": true
+        }
+      ]
+    },
+    {
+      "table_name": "orders",
+      "allow_extra_columns": false,
+      "primary_key": [
+        "order_id"
+      ],
+      "composite_unique_keys": [
+        [
+          "customer_id",
+          "order_date",
+          "gross_amount_usd"
+        ]
+      ],
+      "columns": [
+        {
+          "name": "order_id",
+          "dtype": "string",
+          "required": true,
+          "nullable": false,
+          "regex": "^ORD-\\d{4}$"
+        },
+        {
+          "name": "customer_id",
+          "dtype": "string",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "order_date",
+          "dtype": "date",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "shipped_date",
+          "dtype": "date",
+          "required": true,
+          "nullable": true
+        },
+        {
+          "name": "gross_amount_usd",
+          "dtype": "float",
+          "required": true,
+          "nullable": false,
+          "min_value": 0.01,
+          "max_value": 500000.0
+        },
+        {
+          "name": "discount_usd",
+          "dtype": "float",
+          "required": true,
+          "nullable": false,
+          "min_value": 0.0
+        },
+        {
+          "name": "currency",
+          "dtype": "currency_code",
+          "required": true,
+          "nullable": false
+        },
+        {
+          "name": "status",
+          "dtype": "string",
+          "required": true,
+          "nullable": false,
+          "allowed_values": [
+            "pending",
+            "completed",
+            "cancelled"
+          ]
+        }
+      ],
+      "foreign_keys": [
+        {
+          "column": "customer_id",
+          "ref_table": "customers",
+          "ref_column": "customer_id"
+        }
+      ],
+      "cross_field_rules": [
+        {
+          "rule_name": "shipped_on_or_after_order",
+          "left_column": "shipped_date",
+          "operator": ">=",
+          "right_column": "order_date",
+          "comparison_mode": "date_text",
+          "description": "Shipped date must not precede order date."
+        },
+        {
+          "rule_name": "discount_lte_gross",
+          "left_column": "discount_usd",
+          "operator": "<=",
+          "right_column": "gross_amount_usd",
+          "comparison_mode": "numeric",
+          "description": "Discount must not exceed gross order amount."
+        }
+      ],
+      "rows": [
+        {
+          "order_id": "ORD-1001",
+          "customer_id": "CUST-101",
+          "order_date": "2026-01-10",
+          "shipped_date": "2026-01-12",
+          "gross_amount_usd": 12500.0,
+          "discount_usd": 500.0,
+          "currency": "USD",
+          "status": "completed"
+        },
+        {
+          "order_id": "ORD-1002",
+          "customer_id": "CUST-102",
+          "order_date": "2026-01-15",
+          "shipped_date": "2026-01-17",
+          "gross_amount_usd": 4200.0,
+          "discount_usd": 0.0,
+          "currency": "USD",
+          "status": "completed"
+        },
+        {
+          "order_id": "ORD-1002",
+          "customer_id": "CUST-102",
+          "order_date": "2026-01-15",
+          "shipped_date": "2026-01-17",
+          "gross_amount_usd": 4200.0,
+          "discount_usd": 0.0,
+          "currency": "USD",
+          "status": "completed"
+        },
+        {
+          "order_id": "ORD-1003",
+          "customer_id": "CUST-103",
+          "order_date": "02/14/2026",
+          "shipped_date": "2026-02-18",
+          "gross_amount_usd": 980.0,
+          "discount_usd": 80.0,
+          "currency": "usd",
+          "status": "completed"
+        },
+        {
+          "order_id": "ORD-1004",
+          "customer_id": "CUST-104",
+          "order_date": "2026-03-20",
+          "shipped_date": "2026-03-18",
+          "gross_amount_usd": 1500.0,
+          "discount_usd": 1750.0,
+          "currency": "USD",
+          "status": "completed"
+        },
+        {
+          "order_id": "ORD-1005",
+          "customer_id": "CUST-999",
+          "order_date": "2026-04-02",
+          "shipped_date": null,
+          "gross_amount_usd": -250.0,
+          "discount_usd": 0.0,
+          "currency": "USD",
+          "status": "in_transit"
+        },
+        {
+          "order_id": "ORD-1006",
+          "customer_id": "CUST-105",
+          "order_date": "2026-04-11",
+          "shipped_date": null,
+          "gross_amount_usd": 3100.0,
+          "discount_usd": 100.0,
+          "currency": "EUR",
+          "status": "completed",
+          "legacy_tag": "import_v1"
+        },
+        {
+          "order_id": "ORD-1007",
+          "customer_id": "CUST-101",
+          "order_date": "2026-04-20",
+          "shipped_date": null,
+          "gross_amount_usd": 8900.0,
+          "discount_usd": 400.0,
+          "currency": "USD",
+          "status": "pending"
+        }
+      ]
+    }
+  ],
+  "custom_sql_queries": [
+    {
+      "query_id": "sql_completed_orders_have_ship_date",
+      "description": "Every completed order must record a non-null shipped_date.",
+      "sql": "SELECT order_id, status, shipped_date FROM orders WHERE status = 'completed' AND (shipped_date IS NULL OR TRIM(shipped_date) = '')",
+      "severity": "high",
+      "max_allowed_violations": 0
+    },
+    {
+      "query_id": "sql_positive_net_revenue",
+      "description": "Net order value (gross_amount_usd - discount_usd) must be strictly positive for non-cancelled orders.",
+      "sql": "SELECT order_id, gross_amount_usd, discount_usd FROM orders WHERE status != 'cancelled' AND (gross_amount_usd - discount_usd) <= 0",
+      "severity": "high",
+      "max_allowed_violations": 0
+    }
+  ]
+}

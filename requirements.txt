@@ -1,6 +1,5 @@
-
+# Core runtime dependencies (100% offline, zero external API keys required)
 pydantic>=2.5.0
+
+# Development & test dependencies
 pytest>=7.4.0
-pytest-asyncio>=0.21.0
-numpy>=1.24.0
-scipy>=1.10.0
