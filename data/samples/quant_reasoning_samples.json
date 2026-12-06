@@ -1,0 +1,502 @@
+{
+  "metadata": {
+    "synthetic_fixture": true,
+    "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+    "fixture_version": "1.0.0",
+    "seed": 42,
+    "description": "Synthetic multi-step quantitative & financial reasoning tasks with safe AST formulas and in-memory SQLite ledger tables (includes intentional cascading and percent-scale failures)."
+  },
+  "tasks": [
+    {
+      "task_id": "QR-001",
+      "title": "3-Year Revenue CAGR & Total Growth",
+      "domain": "corporate_finance",
+      "prompt": "Northstar Grid revenue grew from $80.0M in FY2022 to $138.24M in FY2025 (3 years). Compute the cumulative growth multiple, the 3-year CAGR in percent, and verify FY2025 total revenue via SQL.",
+      "inputs": {
+        "rev_start": 80.0,
+        "rev_end": 138.24,
+        "years": 3.0
+      },
+      "reference_steps": [
+        {
+          "step_id": "S1",
+          "variable_name": "growth_multiple",
+          "description": "Compute ratio of ending revenue to beginning revenue.",
+          "formula": "rev_end / rev_start",
+          "expected_value": 1.728,
+          "unit": "multiple",
+          "rounding_decimals": 4,
+          "abs_tolerance": 0.001,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S2",
+          "variable_name": "cagr_decimal",
+          "description": "Compute cube root of growth multiple minus 1.",
+          "formula": "growth_multiple ** (1 / years) - 1",
+          "expected_value": 0.2,
+          "unit": "ratio",
+          "rounding_decimals": 4,
+          "abs_tolerance": 0.0005,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S3",
+          "variable_name": "cagr_pct",
+          "description": "Convert decimal CAGR to percentage.",
+          "formula": "cagr_decimal * 100",
+          "expected_value": 20.0,
+          "unit": "%",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.02,
+          "rel_tolerance": 0.001
+        }
+      ],
+      "expected_final_value": 20.0,
+      "expected_unit": "%",
+      "expected_decimals": 2,
+      "abs_tolerance": 0.02,
+      "rel_tolerance": 0.001,
+      "sqlite_setup_sql": [
+        "CREATE TABLE quarterly_revenue (fiscal_year INT, quarter TEXT, revenue_m REAL);",
+        "INSERT INTO quarterly_revenue VALUES (2022,'Q1',18.0),(2022,'Q2',19.5),(2022,'Q3',20.5),(2022,'Q4',22.0),(2025,'Q1',31.24),(2025,'Q2',33.50),(2025,'Q3',35.50),(2025,'Q4',38.00);"
+      ],
+      "sql_checks": [
+        {
+          "check_name": "fy2025_total_revenue_m",
+          "description": "Verify FY2025 revenue sums to $138.24M.",
+          "reference_sql": "SELECT ROUND(SUM(revenue_m), 2) FROM quarterly_revenue WHERE fiscal_year = 2025",
+          "expected_value": 138.24,
+          "abs_tolerance": 0.01,
+          "rel_tolerance": 0.001
+        },
+        {
+          "check_name": "fy2022_to_2025_multiple",
+          "description": "Verify revenue multiple from FY2022 to FY2025.",
+          "reference_sql": "SELECT (SELECT SUM(revenue_m) FROM quarterly_revenue WHERE fiscal_year = 2025) / (SELECT SUM(revenue_m) FROM quarterly_revenue WHERE fiscal_year = 2022)",
+          "expected_value": 1.728,
+          "abs_tolerance": 0.001,
+          "rel_tolerance": 0.001
+        }
+      ],
+      "candidate": {
+        "model_name": "meridian-12b-synth",
+        "steps": [
+          {
+            "step_id": "S1",
+            "formula": "rev_end / rev_start",
+            "computed_value": 1.728,
+            "unit": "x"
+          },
+          {
+            "step_id": "S2",
+            "formula": "growth_multiple ** (1 / years) - 1",
+            "computed_value": 0.2,
+            "unit": "ratio"
+          },
+          {
+            "step_id": "S3",
+            "formula": "cagr_decimal * 100",
+            "computed_value": 20.0,
+            "unit": "%"
+          }
+        ],
+        "final_value": 20.0,
+        "final_unit": "%",
+        "final_reported_text": "20.00%",
+        "candidate_sql": {
+          "fy2025_total_revenue_m": "SELECT SUM(revenue_m) FROM quarterly_revenue WHERE fiscal_year = 2025",
+          "fy2022_to_2025_multiple": "SELECT SUM(CASE WHEN fiscal_year=2025 THEN revenue_m ELSE 0 END) / SUM(CASE WHEN fiscal_year=2022 THEN revenue_m ELSE 0 END) FROM quarterly_revenue"
+        }
+      },
+      "expected_pass": true
+    },
+    {
+      "task_id": "QR-002",
+      "title": "3-Year Project Net Present Value (NPV)",
+      "domain": "corporate_finance",
+      "prompt": "Evaluate an upfront investment of $100,000 generating cash inflows of $44,000 (Year 1), $48,400 (Year 2), and $53,240 (Year 3) at a 10% discount rate. Compute exact NPV in USD.",
+      "inputs": {
+        "capex": 100000.0,
+        "cf1": 44000.0,
+        "cf2": 48400.0,
+        "cf3": 53240.0,
+        "r": 0.1
+      },
+      "reference_steps": [
+        {
+          "step_id": "S1",
+          "variable_name": "pv1",
+          "description": "Discount Year 1 cash flow at 10%.",
+          "formula": "cf1 / ((1 + r) ** 1)",
+          "expected_value": 40000.0,
+          "unit": "USD",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.5,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S2",
+          "variable_name": "pv2",
+          "description": "Discount Year 2 cash flow at 10%.",
+          "formula": "cf2 / ((1 + r) ** 2)",
+          "expected_value": 40000.0,
+          "unit": "USD",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.5,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S3",
+          "variable_name": "pv3",
+          "description": "Discount Year 3 cash flow at 10%.",
+          "formula": "cf3 / ((1 + r) ** 3)",
+          "expected_value": 40000.0,
+          "unit": "USD",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.5,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S4",
+          "variable_name": "npv",
+          "description": "Sum discounted cash inflows and subtract initial capex.",
+          "formula": "pv1 + pv2 + pv3 - capex",
+          "expected_value": 20000.0,
+          "unit": "USD",
+          "rounding_decimals": 2,
+          "abs_tolerance": 1.0,
+          "rel_tolerance": 0.001
+        }
+      ],
+      "expected_final_value": 20000.0,
+      "expected_unit": "USD",
+      "expected_decimals": 2,
+      "abs_tolerance": 1.0,
+      "rel_tolerance": 0.001,
+      "sqlite_setup_sql": [
+        "CREATE TABLE project_cf (yr INT, cashflow_usd REAL, disc_factor REAL);",
+        "INSERT INTO project_cf VALUES (0,-100000.0,1.0),(1,44000.0,1.1),(2,48400.0,1.21),(3,53240.0,1.331);"
+      ],
+      "sql_checks": [
+        {
+          "check_name": "sql_npv",
+          "description": "Recompute project NPV directly from discounted cashflow ledger.",
+          "reference_sql": "SELECT ROUND(SUM(cashflow_usd / disc_factor), 2) FROM project_cf",
+          "expected_value": 20000.0,
+          "abs_tolerance": 0.5,
+          "rel_tolerance": 0.001
+        }
+      ],
+      "candidate": {
+        "model_name": "meridian-12b-synth",
+        "steps": [
+          {
+            "step_id": "S1",
+            "formula": "cf1 / (1 + r)",
+            "computed_value": 40000.0,
+            "unit": "$"
+          },
+          {
+            "step_id": "S2",
+            "formula": "cf2 / ((1 + r) ** 2)",
+            "computed_value": 40000.0,
+            "unit": "$"
+          },
+          {
+            "step_id": "S3",
+            "formula": "cf3 / ((1 + r) ** 3)",
+            "computed_value": 40000.0,
+            "unit": "$"
+          },
+          {
+            "step_id": "S4",
+            "formula": "pv1 + pv2 + pv3 - capex",
+            "computed_value": 20000.0,
+            "unit": "USD"
+          }
+        ],
+        "final_value": 20000.0,
+        "final_unit": "USD",
+        "final_reported_text": "$20,000.00",
+        "candidate_sql": {
+          "sql_npv": "SELECT SUM(cashflow_usd / disc_factor) FROM project_cf"
+        }
+      },
+      "expected_pass": true
+    },
+    {
+      "task_id": "QR-003",
+      "title": "Sample Standard Deviation & Z-Score",
+      "domain": "statistics_probability",
+      "prompt": "Given synthetic latency readings [10, 12, 14, 16, 18] ms, compute the mean, sample variance (ddof=1), sample standard deviation, and z-score for x=20.3246 ms.",
+      "inputs": {
+        "x1": 10.0,
+        "x2": 12.0,
+        "x3": 14.0,
+        "x4": 16.0,
+        "x5": 18.0,
+        "n": 5.0,
+        "x_obs": 20.3246
+      },
+      "reference_steps": [
+        {
+          "step_id": "S1",
+          "variable_name": "mean_x",
+          "description": "Compute arithmetic sample mean.",
+          "formula": "(x1 + x2 + x3 + x4 + x5) / n",
+          "expected_value": 14.0,
+          "unit": "ratio",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.01,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S2",
+          "variable_name": "sample_var",
+          "description": "Compute unbiased sample variance dividing by (n - 1).",
+          "formula": "((x1-mean_x)**2 + (x2-mean_x)**2 + (x3-mean_x)**2 + (x4-mean_x)**2 + (x5-mean_x)**2) / (n - 1)",
+          "expected_value": 10.0,
+          "unit": "ratio",
+          "rounding_decimals": 4,
+          "abs_tolerance": 0.01,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S3",
+          "variable_name": "sample_sd",
+          "description": "Take square root of sample variance.",
+          "formula": "sqrt(sample_var)",
+          "expected_value": 3.1623,
+          "unit": "ratio",
+          "rounding_decimals": 4,
+          "abs_tolerance": 0.001,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S4",
+          "variable_name": "z_score",
+          "description": "Standardize x_obs relative to mean and sample standard deviation.",
+          "formula": "(x_obs - mean_x) / sample_sd",
+          "expected_value": 2.0,
+          "unit": "sigma",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.01,
+          "rel_tolerance": 0.005
+        }
+      ],
+      "expected_final_value": 2.0,
+      "expected_unit": "sigma",
+      "expected_decimals": 2,
+      "abs_tolerance": 0.01,
+      "rel_tolerance": 0.005,
+      "sqlite_setup_sql": [
+        "CREATE TABLE latencies (reading_id INT, ms REAL);",
+        "INSERT INTO latencies VALUES (1,10.0),(2,12.0),(3,14.0),(4,16.0),(5,18.0);"
+      ],
+      "sql_checks": [
+        {
+          "check_name": "sql_sample_variance",
+          "description": "Verify unbiased sample variance (ddof=1) in SQLite.",
+          "reference_sql": "WITH stats AS (SELECT AVG(ms) AS mu, COUNT(*) AS cnt FROM latencies) SELECT SUM((l.ms - s.mu) * (l.ms - s.mu)) / (s.cnt - 1.0) FROM latencies l CROSS JOIN stats s",
+          "expected_value": 10.0,
+          "abs_tolerance": 0.001,
+          "rel_tolerance": 0.001
+        }
+      ],
+      "candidate": {
+        "model_name": "veritas-8b-synth",
+        "steps": [
+          {
+            "step_id": "S1",
+            "formula": "(x1 + x2 + x3 + x4 + x5) / n",
+            "computed_value": 14.0,
+            "unit": "ratio"
+          },
+          {
+            "step_id": "S2",
+            "formula": "((x1-mean_x)**2 + (x2-mean_x)**2 + (x3-mean_x)**2 + (x4-mean_x)**2 + (x5-mean_x)**2) / (n - 1)",
+            "computed_value": 10.0,
+            "unit": "ratio"
+          },
+          {
+            "step_id": "S3",
+            "formula": "sqrt(sample_var)",
+            "computed_value": 3.1623,
+            "unit": "ratio"
+          },
+          {
+            "step_id": "S4",
+            "formula": "(x_obs - mean_x) / sample_sd",
+            "computed_value": 2.0,
+            "unit": "sigma"
+          }
+        ],
+        "final_value": 2.0,
+        "final_unit": "sigma",
+        "final_reported_text": "2.00",
+        "candidate_sql": {
+          "sql_sample_variance": "WITH m AS (SELECT AVG(ms) AS a, COUNT(*) AS c FROM latencies) SELECT SUM((ms - a)*(ms - a)) / (c - 1.0) FROM latencies, m"
+        }
+      },
+      "expected_pass": true
+    },
+    {
+      "task_id": "QR-004",
+      "title": "SaaS LTV:CAC Ratio (Intentional Cascading Step Error)",
+      "domain": "unit_economics",
+      "prompt": "A SaaS product has ARPA = $250/month, gross margin = 80%, monthly logo churn = 2.5%, and CAC = $2,000. Compute monthly gross profit, LTV, and LTV:CAC multiple.",
+      "inputs": {
+        "arpa": 250.0,
+        "gross_margin": 0.8,
+        "monthly_churn": 0.025,
+        "cac": 2000.0
+      },
+      "reference_steps": [
+        {
+          "step_id": "S1",
+          "variable_name": "monthly_gp",
+          "description": "Compute monthly gross profit per customer.",
+          "formula": "arpa * gross_margin",
+          "expected_value": 200.0,
+          "unit": "USD",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.1,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S2",
+          "variable_name": "ltv",
+          "description": "Divide monthly gross profit by monthly churn rate.",
+          "formula": "monthly_gp / monthly_churn",
+          "expected_value": 8000.0,
+          "unit": "USD",
+          "rounding_decimals": 2,
+          "abs_tolerance": 1.0,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S3",
+          "variable_name": "ltv_cac",
+          "description": "Compute LTV to CAC ratio.",
+          "formula": "ltv / cac",
+          "expected_value": 4.0,
+          "unit": "multiple",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.02,
+          "rel_tolerance": 0.005
+        }
+      ],
+      "expected_final_value": 4.0,
+      "expected_unit": "multiple",
+      "expected_decimals": 2,
+      "abs_tolerance": 0.02,
+      "rel_tolerance": 0.005,
+      "candidate": {
+        "model_name": "atlas-7b-synth",
+        "steps": [
+          {
+            "step_id": "S1",
+            "formula": "arpa * gross_margin",
+            "computed_value": 200.0,
+            "unit": "USD"
+          },
+          {
+            "step_id": "S2",
+            "formula": "monthly_gp / 0.04",
+            "computed_value": 5000.0,
+            "unit": "USD"
+          },
+          {
+            "step_id": "S3",
+            "formula": "ltv / cac",
+            "computed_value": 2.5,
+            "unit": "x"
+          }
+        ],
+        "final_value": 2.5,
+        "final_unit": "x",
+        "final_reported_text": "2.50x"
+      },
+      "expected_pass": false
+    },
+    {
+      "task_id": "QR-005",
+      "title": "Weighted Portfolio Return (Intentional Percent-Scale & SQL Error)",
+      "domain": "portfolio_analytics",
+      "prompt": "Compute the weighted annual return (in %) of a 60% equity (14% return) and 40% bond (6% return) portfolio, and verify via SQLite.",
+      "inputs": {
+        "w_eq": 0.6,
+        "r_eq": 0.14,
+        "w_bd": 0.4,
+        "r_bd": 0.06
+      },
+      "reference_steps": [
+        {
+          "step_id": "S1",
+          "variable_name": "port_ret_dec",
+          "description": "Weighted sum of asset returns in decimal.",
+          "formula": "w_eq * r_eq + w_bd * r_bd",
+          "expected_value": 0.108,
+          "unit": "ratio",
+          "rounding_decimals": 4,
+          "abs_tolerance": 0.0005,
+          "rel_tolerance": 0.001
+        },
+        {
+          "step_id": "S2",
+          "variable_name": "port_ret_pct",
+          "description": "Express portfolio return in percentage points.",
+          "formula": "port_ret_dec * 100",
+          "expected_value": 10.8,
+          "unit": "%",
+          "rounding_decimals": 2,
+          "abs_tolerance": 0.02,
+          "rel_tolerance": 0.001
+        }
+      ],
+      "expected_final_value": 10.8,
+      "expected_unit": "%",
+      "expected_decimals": 2,
+      "abs_tolerance": 0.02,
+      "rel_tolerance": 0.001,
+      "sqlite_setup_sql": [
+        "CREATE TABLE holdings (asset TEXT, weight REAL, annual_return_pct REAL);",
+        "INSERT INTO holdings VALUES ('equity', 0.60, 14.0), ('bond', 0.40, 6.0);"
+      ],
+      "sql_checks": [
+        {
+          "check_name": "weighted_return_pct",
+          "description": "Compute weighted annual return percentage from holdings.",
+          "reference_sql": "SELECT ROUND(SUM(weight * annual_return_pct), 2) FROM holdings",
+          "expected_value": 10.8,
+          "abs_tolerance": 0.01,
+          "rel_tolerance": 0.001
+        }
+      ],
+      "candidate": {
+        "model_name": "atlas-7b-synth",
+        "steps": [
+          {
+            "step_id": "S1",
+            "formula": "w_eq * r_eq + w_bd * r_bd",
+            "computed_value": 0.108,
+            "unit": "ratio"
+          },
+          {
+            "step_id": "S2",
+            "formula": "port_ret_dec",
+            "computed_value": 0.108,
+            "unit": "%"
+          }
+        ],
+        "final_value": 0.108,
+        "final_unit": "%",
+        "candidate_sql": {
+          "weighted_return_pct": "SELECT AVG(annual_return_pct) FROM holdings"
+        }
+      },
+      "expected_pass": false
+    }
+  ]
+}

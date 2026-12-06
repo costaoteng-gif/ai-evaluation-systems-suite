@@ -1,22 +1,65 @@
 [build-system]
-requires = ["setuptools>=68.0.0", "wheel"]
+requires = ["setuptools>=77.0.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "ai_eval_suite"
-version = "0.1.0"
-description = "Enterprise-grade AI Evaluation and Red-Teaming Systems Suite"
+name = "ai-evaluation-systems-suite"
+version = "1.0.0"
+description = "Offline, deterministic, zero-API-key AI Evaluation Systems Suite across 7 evaluation domains."
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
+authors = [
+    { name = "AI Evaluation Systems Suite Contributors" }
+]
+keywords = [
+    "ai-evaluation",
+    "llm-evaluation",
+    "pairwise-ranking",
+    "inter-annotator-agreement",
+    "rag-verification",
+    "red-teaming",
+    "quantitative-reasoning",
+    "source-reliability",
+    "data-quality",
+    "proposal-rubric",
+]
 dependencies = [
     "pydantic>=2.5.0",
-    "pytest>=7.4.0",
-    "pytest-asyncio>=0.21.0",
-    "numpy>=1.24.0",
-    "scipy>=1.10.0"
 ]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+]
+
+[project.scripts]
+ai-eval = "ai_eval_suite.cli:main"
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+ai_eval_suite = ["py.typed"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
-asyncio_mode = "auto"
+addopts = "-ra --strict-markers"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["F", "W", "B", "I", "UP", "SIM", "C4", "PIE", "RET", "RUF", "PERF"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+ignore_missing_imports = true
+files = ["src/ai_eval_suite"]
