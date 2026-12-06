@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -130,12 +131,29 @@ def test_cli_validate_and_generate_fixtures(
     assert "already exists" in capsys.readouterr().err
 
 
+def _subprocess_env() -> dict[str, str]:
+    """Child-process env that can import the package without an editable install.
+
+    ``pytest`` injects ``src`` onto ``sys.path`` via ``pythonpath = ["src"]``, but that
+    only affects the parent interpreter. Propagate the package root to child
+    ``python -m ai_eval_suite`` subprocesses so this test is hermetic in any
+    environment (installed wheel, editable install, or plain ``pytest`` run).
+    """
+    src_root = str(Path(__file__).resolve().parents[1] / "src")
+    env = dict(os.environ)
+    existing = env.get("PYTHONPATH", "")
+    env["PYTHONPATH"] = os.pathsep.join(p for p in (src_root, existing) if p)
+    return env
+
+
 def test_python_module_invocation_and_unknown_registry_key() -> None:
+    env = _subprocess_env()
     proc = subprocess.run(
         [sys.executable, "-m", "ai_eval_suite.cli", "list", "--module", "proposal_rubric"],
         capture_output=True,
         text=True,
         check=False,
+        env=env,
     )
     assert proc.returncode == 0
     assert "PROP-ALIGNMENT" in proc.stdout
@@ -145,6 +163,7 @@ def test_python_module_invocation_and_unknown_registry_key() -> None:
         capture_output=True,
         text=True,
         check=False,
+        env=env,
     )
     assert proc_pkg.returncode == 0
     assert "1.0.0" in proc_pkg.stdout
