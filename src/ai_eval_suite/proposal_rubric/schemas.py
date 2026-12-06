@@ -2,14 +2,25 @@
 
 from __future__ import annotations
 
-from enum import Enum
+import re
+from enum import StrEnum
 
 from pydantic import Field, model_validator
 
-from ai_eval_suite.core.base import FixtureMetadata, StrictModel
+from ai_eval_suite.core.base import (
+    FixtureMetadata,
+    StrictModel,
+    ensure_unique_ids,
+    ensure_weights_sum_to_one,
+)
 
 
-class RequirementPriority(str, Enum):
+def normalize_section_key(key: str) -> str:
+    """Normalize a proposal section identifier to canonical ``snake_case``."""
+    return re.sub(r"[^a-z0-9]+", "_", key.strip().lower()).strip("_")
+
+
+class RequirementPriority(StrEnum):
     """RFP requirement priority tier."""
 
     MUST_HAVE = "must_have"
@@ -17,7 +28,7 @@ class RequirementPriority(str, Enum):
     NICE_TO_HAVE = "nice_to_have"
 
 
-class CoverageStatus(str, Enum):
+class CoverageStatus(StrEnum):
     """Requirement traceability coverage level."""
 
     COVERED = "covered"
@@ -25,7 +36,7 @@ class CoverageStatus(str, Enum):
     MISSING = "missing"
 
 
-class RevisionPriority(str, Enum):
+class RevisionPriority(StrEnum):
     """Actionable revision urgency tier."""
 
     P0_BLOCKER = "P0_BLOCKER"
@@ -34,7 +45,7 @@ class RevisionPriority(str, Enum):
     P3_LOW = "P3_LOW"
 
 
-class ReadinessDecision(str, Enum):
+class ReadinessDecision(StrEnum):
     """Executive go/no-go submission readiness gate."""
 
     READY_FOR_SUBMISSION = "ready_for_submission"
@@ -66,9 +77,10 @@ class ProposalRubricWeights(StrictModel):
 
     @model_validator(mode="after")
     def _check_sum(self) -> ProposalRubricWeights:
-        total = self.clarity + self.completeness + self.structure + self.rfp_alignment
-        if abs(total - 1.0) > 1e-6:
-            raise ValueError(f"Proposal rubric weights must sum to 1.0, got {total:.6f}.")
+        ensure_weights_sum_to_one(
+            (self.clarity, self.completeness, self.structure, self.rfp_alignment),
+            "Proposal rubric weights",
+        )
         return self
 
 
@@ -100,11 +112,7 @@ class RFPBrief(StrictModel):
 
     @model_validator(mode="after")
     def _validate_unique_req_ids(self) -> RFPBrief:
-        seen: set[str] = set()
-        for r in self.requirements:
-            if r.req_id in seen:
-                raise ValueError(f"Duplicate RFP req_id detected: '{r.req_id}'.")
-            seen.add(r.req_id)
+        ensure_unique_ids((r.req_id for r in self.requirements), "RFP req_id")
         return self
 
 
@@ -131,6 +139,15 @@ class ProposalDocument(StrictModel):
     proposed_duration_weeks: int | None = Field(default=None, ge=1)
     sections: list[ProposalSection] = Field(..., min_length=1)
     expected_readiness: ReadinessDecision | None = None
+
+    @model_validator(mode="after")
+    def _validate_unique_sections(self) -> ProposalDocument:
+        ensure_unique_ids(
+            (normalize_section_key(s.section_key) for s in self.sections),
+            "section_key",
+            context=f"Proposal '{self.proposal_id}'",
+        )
+        return self
 
 
 class RequirementCoverage(StrictModel):
@@ -207,14 +224,10 @@ class ProposalRubricDataset(StrictModel):
 
     @model_validator(mode="after")
     def _validate_refs(self) -> ProposalRubricDataset:
+        ensure_unique_ids((r.rfp_id for r in self.rfps), "rfp_id")
+        ensure_unique_ids((p.proposal_id for p in self.proposals), "proposal_id")
         rfp_ids = {r.rfp_id for r in self.rfps}
-        if len(rfp_ids) != len(self.rfps):
-            raise ValueError("Duplicate rfp_id detected in ProposalRubricDataset.")
-        seen_props: set[str] = set()
         for p in self.proposals:
-            if p.proposal_id in seen_props:
-                raise ValueError(f"Duplicate proposal_id detected: '{p.proposal_id}'.")
-            seen_props.add(p.proposal_id)
             if p.rfp_id not in rfp_ids:
                 raise ValueError(
                     f"Proposal '{p.proposal_id}' references unknown rfp_id '{p.rfp_id}'."

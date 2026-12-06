@@ -114,3 +114,40 @@ def test_rag_external_claim_adapter_hook() -> None:
     rep = RAGVerificationEvaluator(claim_adapter=StubClaimJudge()).evaluate(ds)
     assert rep.execution_mode.value == "external_adapter"
     assert rep.summary_metrics["supported_claims"] == 1
+
+
+def test_rag_blank_response_and_empty_chunks_not_falsely_grounded() -> None:
+    from ai_eval_suite.rag_verification import RAGThresholds
+
+    with pytest.raises(ValidationError):
+        RAGThresholds(supported_min_score=0.4, partial_min_score=0.7)
+
+    case_blank = RAGCase(
+        case_id="RAG-BLANK",
+        query="What is the SLA?",
+        retrieved_chunks=[DocumentChunk(chunk_id="C1", source="sla.md", text="Uptime SLA is 99.95% monthly.")],
+        response="   ",
+    )
+    res_blank = RAGVerificationEvaluator().verify_case(case_blank)
+    assert res_blank.is_grounded is False
+    assert res_blank.groundedness_score == 0.0
+    assert res_blank.context_coverage_score == 0.0
+
+    with pytest.raises(ValidationError):
+        RAGCase(
+            case_id="RAG-NO-CHUNKS",
+            query="What is the SLA?",
+            retrieved_chunks=[],
+            response="Uptime SLA is 99.95% monthly.",
+        )
+
+    case_blank_ctx = RAGCase(
+        case_id="RAG-BLANK-CTX",
+        query="What is the SLA?",
+        retrieved_chunks=[DocumentChunk(chunk_id="C1", source="empty.md", text="   ")],
+        response="Uptime SLA is 99.95% monthly.",
+    )
+    res_blank_ctx = RAGVerificationEvaluator().verify_case(case_blank_ctx)
+    assert res_blank_ctx.is_grounded is False
+    assert res_blank_ctx.context_coverage_score == 0.0
+

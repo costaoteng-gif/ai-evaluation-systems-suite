@@ -1,4 +1,4 @@
-"""Shared core primitives, adapters, text helpers, and reporting utilities."""
+"""Shared core primitives, adapters, SQLite helpers, text helpers, and reporting utilities."""
 
 from ai_eval_suite.core.adapters import (
     ClaimJudgeAdapter,
@@ -16,6 +16,7 @@ from ai_eval_suite.core.adapters import (
 from ai_eval_suite.core.base import (
     DEFAULT_FIXTURE_NOTICE,
     SCHEMA_VERSION,
+    SEVERITY_ORDER,
     SUITE_VERSION,
     BaseEvaluator,
     CheckDefinition,
@@ -27,8 +28,15 @@ from ai_eval_suite.core.base import (
     Severity,
     StrictModel,
     SuiteReport,
+    clamp_unit,
+    compute_calibration_accuracy,
     count_failure_codes,
     derive_status,
+    ensure_unique_ids,
+    ensure_weights_sum_to_one,
+    filter_failure_codes,
+    max_severity,
+    safe_mean,
     summarize_check_counts,
     utc_now_iso,
 )
@@ -39,8 +47,20 @@ from ai_eval_suite.core.reporting import (
     render_suite_markdown,
     write_report_files,
 )
+from ai_eval_suite.core.sql import (
+    SAFE_SQL_IDENT_PATTERN,
+    UnsafeSQLError,
+    execute_readonly_rows,
+    execute_readonly_scalar,
+    quote_sql_ident,
+)
 
 __all__ = [
+    "DEFAULT_FIXTURE_NOTICE",
+    "SAFE_SQL_IDENT_PATTERN",
+    "SCHEMA_VERSION",
+    "SEVERITY_ORDER",
+    "SUITE_VERSION",
     "BaseEvaluator",
     "CheckDefinition",
     "CheckResult",
@@ -48,7 +68,6 @@ __all__ = [
     "ClaimJudgeAdapter",
     "ClaimJudgeRequest",
     "ClaimJudgeResponse",
-    "DEFAULT_FIXTURE_NOTICE",
     "ExecutionMode",
     "ExternalAdapterNotConfiguredError",
     "FixtureMetadata",
@@ -56,8 +75,6 @@ __all__ = [
     "PairwiseJudgeAdapter",
     "PairwiseJudgeRequest",
     "PairwiseJudgeResponse",
-    "SCHEMA_VERSION",
-    "SUITE_VERSION",
     "SafetyJudgeAdapter",
     "SafetyJudgeRequest",
     "SafetyJudgeResponse",
@@ -65,12 +82,23 @@ __all__ = [
     "StrictModel",
     "SuiteReport",
     "UnconfiguredExternalAdapter",
+    "UnsafeSQLError",
+    "clamp_unit",
+    "compute_calibration_accuracy",
     "count_failure_codes",
     "derive_status",
+    "ensure_unique_ids",
+    "ensure_weights_sum_to_one",
+    "execute_readonly_rows",
+    "execute_readonly_scalar",
+    "filter_failure_codes",
+    "max_severity",
+    "quote_sql_ident",
     "render_json",
     "render_markdown",
     "render_module_markdown",
     "render_suite_markdown",
+    "safe_mean",
     "summarize_check_counts",
     "utc_now_iso",
     "write_report_files",

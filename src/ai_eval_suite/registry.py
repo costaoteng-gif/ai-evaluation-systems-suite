@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections import Counter
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any
 
 from ai_eval_suite.core.base import (
     BaseEvaluator,
@@ -14,9 +15,14 @@ from ai_eval_suite.core.base import (
     ExecutionMode,
     ModuleReport,
     SuiteReport,
+    safe_mean,
     utc_now_iso,
 )
-from ai_eval_suite.core.fixtures import FIXTURE_FILENAMES, default_fixture_path, load_fixture_payload
+from ai_eval_suite.core.fixtures import (
+    FIXTURE_FILENAMES,
+    default_fixture_path,
+    load_fixture_payload,
+)
 from ai_eval_suite.data_quality import DataQualityEvaluator
 from ai_eval_suite.pairwise_ranking import PairwiseRankingEvaluator
 from ai_eval_suite.proposal_rubric import ProposalRubricEvaluator
@@ -135,22 +141,21 @@ class SuiteRunner:
     ) -> SuiteReport:
         """Execute selected modules (or all 7 by default) and assemble a SuiteReport."""
         ts = utc_now_iso(timestamp)
-        selected = list(modules) if modules else list(MODULE_ORDER)
-        # Deduplicate while preserving order
-        ordered_unique: list[str] = []
-        for name in selected:
-            get_module_descriptor(name)
-            if name not in ordered_unique:
-                ordered_unique.append(name)
+        if modules is None:
+            ordered_unique = list(MODULE_ORDER)
+        else:
+            ordered_unique = list(dict.fromkeys(modules))
+            if not ordered_unique:
+                raise ValueError("At least one module must be specified when running a suite.")
+            for name in ordered_unique:
+                get_module_descriptor(name)
 
         reports = [self.run_module(name, timestamp=ts) for name in ordered_unique]
         total_checks = sum(r.total_checks for r in reports)
         passed = sum(r.passed_checks for r in reports)
         warned = sum(r.warned_checks for r in reports)
         failed = sum(r.failed_checks for r in reports)
-        overall_score = (
-            round(sum(r.score for r in reports) / len(reports), 4) if reports else 0.0
-        )
+        overall_score = safe_mean([r.score for r in reports])
 
         status_counts = dict(sorted(Counter(r.status.value for r in reports).items()))
         agg_failures: Counter[str] = Counter()

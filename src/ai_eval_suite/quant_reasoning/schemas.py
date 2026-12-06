@@ -2,14 +2,17 @@
 
 from __future__ import annotations
 
-from enum import Enum
+import re
+from enum import StrEnum
 
 from pydantic import Field, model_validator
 
-from ai_eval_suite.core.base import FixtureMetadata, StrictModel
+from ai_eval_suite.core.base import FixtureMetadata, StrictModel, ensure_unique_ids
+
+_IDENT_RE = re.compile(r"^[a-zA-Z_][a-zA-Z0-9_]*$")
 
 
-class QuantDomain(str, Enum):
+class QuantDomain(StrEnum):
     """Supported quantitative and financial benchmark domains."""
 
     ARITHMETIC_ALGEBRA = "arithmetic_algebra"
@@ -95,6 +98,20 @@ class QuantTask(StrictModel):
     candidate: CandidateSolution
     expected_pass: bool | None = None
 
+    @model_validator(mode="after")
+    def _validate_structure(self) -> QuantTask:
+        for key in self.inputs:
+            if not _IDENT_RE.match(key):
+                raise ValueError(f"Task '{self.task_id}' has invalid input variable name '{key}'.")
+        ctx = f"Task '{self.task_id}'"
+        ensure_unique_ids((s.step_id for s in self.reference_steps), "step_id", context=ctx)
+        ensure_unique_ids(
+            (s.variable_name for s in self.reference_steps), "variable_name", context=ctx
+        )
+        ensure_unique_ids((c.check_name for c in self.sql_checks), "check_name", context=ctx)
+        ensure_unique_ids((s.step_id for s in self.candidate.steps), "candidate step_id", context=ctx)
+        return self
+
 
 class StepCheckResult(StrictModel):
     """Verification outcome for one derivation step."""
@@ -166,9 +183,5 @@ class QuantReasoningDataset(StrictModel):
 
     @model_validator(mode="after")
     def _validate_unique_ids(self) -> QuantReasoningDataset:
-        seen: set[str] = set()
-        for t in self.tasks:
-            if t.task_id in seen:
-                raise ValueError(f"Duplicate task_id detected: '{t.task_id}'.")
-            seen.add(t.task_id)
+        ensure_unique_ids((t.task_id for t in self.tasks), "task_id")
         return self

@@ -14,10 +14,10 @@ from ai_eval_suite.core.base import (
     ExecutionMode,
     ModuleReport,
     Severity,
-    count_failure_codes,
-    derive_status,
-    summarize_check_counts,
-    utc_now_iso,
+    clamp_unit,
+    compute_calibration_accuracy,
+    filter_failure_codes,
+    safe_mean,
 )
 from ai_eval_suite.core.text import (
     ExtractedNumber,
@@ -69,16 +69,14 @@ def _is_non_factual_statement(sentence: str) -> bool:
 
 
 def _numbers_match(a: ExtractedNumber, b: ExtractedNumber, rel_tol: float) -> bool:
-    # Avoid matching a calendar year to a percentage or currency figure
-    if a.is_percent != b.is_percent and (a.is_year or b.is_year):
-        return False
     if a.is_percent != b.is_percent:
-        # Check decimal vs percentage representation (e.g. 0.12 vs 12%)
-        if abs(a.value * 100.0 - b.value) <= max(1e-4, abs(b.value) * rel_tol):
-            return True
-        if abs(b.value * 100.0 - a.value) <= max(1e-4, abs(a.value) * rel_tol):
-            return True
-        return False
+        if a.is_year or b.is_year:
+            return False
+        # Accept decimal vs percentage representation (e.g., 0.12 vs 12%)
+        return (
+            abs(a.value * 100.0 - b.value) <= max(1e-4, abs(b.value) * rel_tol)
+            or abs(b.value * 100.0 - a.value) <= max(1e-4, abs(a.value) * rel_tol)
+        )
     tol = max(1e-4, max(abs(a.value), abs(b.value)) * rel_tol)
     return abs(a.value - b.value) <= tol
 
@@ -283,16 +281,14 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
         span_text = best_span_match.excerpt or best_chunk.text
         full_context_text = " ".join(c.text for c in case.retrieved_chunks)
 
-        # Numeric checks against both the best sentence span and full chunk/context
-        mismatches_span, conflict_span = _check_numeric_fidelity(
+        # Check numeric fidelity against best chunk (for same-unit conflict) and full context
+        _, conflict_span = _check_numeric_fidelity(
             clean_claim, best_chunk.text, thresholds.numeric_rel_tolerance
         )
-        mismatches_all, conflict_all = _check_numeric_fidelity(
+        numeric_mismatches, conflict_all = _check_numeric_fidelity(
             clean_claim, full_context_text, thresholds.numeric_rel_tolerance
         )
-        # Only flag numbers missing from the entire retrieved context
-        numeric_mismatches = mismatches_all
-        numeric_conflict = bool(mismatches_all) and (conflict_span or conflict_all)
+        numeric_conflict = bool(numeric_mismatches) and (conflict_span or conflict_all)
 
         # Negation polarity check when sentence shares strong topical overlap
         topic_overlap = lexical_overlap_precision(clean_claim, span_text)
@@ -332,7 +328,7 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
         if neg_conflict:
             raw_support = max(0.0, raw_support - 0.45)
 
-        support_score = round(max(0.0, min(1.0, raw_support)), 4)
+        support_score = clamp_unit(raw_support)
 
         if neg_conflict or (numeric_conflict and topic_overlap >= 0.35):
             status = ClaimVerificationStatus.CONTRADICTED
@@ -418,11 +414,15 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
         case_failures: list[str] = []
         if not case.query.strip():
             assertion_failures.append("Query is blank after stripping whitespace.")
-        if not case.response.strip():
+        response_blank = not case.response.strip()
+        context_blank = not all_context_norm
+        if response_blank:
             assertion_failures.append("Response is blank after stripping whitespace.")
-        for chunk in case.retrieved_chunks:
-            if not chunk.text.strip():
-                assertion_failures.append(f"Chunk '{chunk.chunk_id}' has blank text.")
+        assertion_failures.extend(
+            f"Chunk '{chunk.chunk_id}' has blank text."
+            for chunk in case.retrieved_chunks
+            if not chunk.text.strip()
+        )
         resp_low = case.response.lower()
         for term in case.required_key_terms:
             if term.lower() not in resp_low:
@@ -461,7 +461,7 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
             ]
             target_text = " ".join(salient_sents) if salient_sents else " ".join(rel_chunks)
             coverage = lexical_overlap_recall(clean_response, target_text)
-        context_coverage = round(max(0.0, min(1.0, coverage)), 4)
+        context_coverage = 0.0 if (response_blank or context_blank) else clamp_unit(coverage)
         if context_coverage < th.context_coverage_min:
             case_failures.append("LOW_CONTEXT_COVERAGE")
 
@@ -476,7 +476,10 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
             cl for cl in claims if cl.status != ClaimVerificationStatus.NON_FACTUAL
         ]
 
-        if factual_claims:
+        if response_blank:
+            groundedness_score = 0.0
+            hallucination_rate = 0.0
+        elif factual_claims:
             status_weights = {
                 ClaimVerificationStatus.SUPPORTED: 1.0,
                 ClaimVerificationStatus.PARTIALLY_SUPPORTED: 0.55,
@@ -544,19 +547,15 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
             else 1.0
         )
         if case.require_citations:
-            citation_support = round(
+            citation_support = clamp_unit(
                 0.45 * cit_precision
                 + 0.40 * claim_cit_rate
                 + 0.15 * quote_score
                 - (0.20 if misattributed else 0.0)
-                - (0.20 if phantom_cited else 0.0),
-                4,
+                - (0.20 if phantom_cited else 0.0)
             )
-            citation_support = max(0.0, min(1.0, citation_support))
         else:
-            citation_support = round(
-                max(0.0, min(1.0, 0.5 * cit_precision + 0.5 * quote_score)), 4
-            )
+            citation_support = clamp_unit(0.5 * cit_precision + 0.5 * quote_score)
 
         citation_audit = CitationAudit(
             cited_ids=all_cited,
@@ -575,7 +574,8 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
         has_contradiction = status_counts.get(ClaimVerificationStatus.CONTRADICTED.value, 0) > 0
         has_fabricated_quote = any(not qa.exact_match for qa in quote_audits)
         is_grounded = (
-            groundedness_score >= th.case_grounded_min
+            not response_blank
+            and groundedness_score >= th.case_grounded_min
             and not has_contradiction
             and not phantom_cited
             and not has_fabricated_quote
@@ -637,11 +637,9 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
                     status=CheckStatus.PASS if res.schema_assertions_passed else CheckStatus.FAIL,
                     score=1.0 if res.schema_assertions_passed else 0.0,
                     severity=Severity.INFO if res.schema_assertions_passed else Severity.HIGH,
-                    failure_codes=[
-                        c
-                        for c in res.failure_codes
-                        if c in {"SCHEMA_ASSERTION_FAILURE", "MISSING_REQUIRED_TERM"}
-                    ],
+                    failure_codes=filter_failure_codes(
+                        res.failure_codes, {"SCHEMA_ASSERTION_FAILURE", "MISSING_REQUIRED_TERM"}
+                    ),
                     message=(
                         "All schema and required-term assertions passed."
                         if res.schema_assertions_passed
@@ -679,17 +677,15 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
                 )
             )
             # Citation & span check
-            cit_codes = [
-                c
-                for c in res.failure_codes
-                if c
-                in {
+            cit_codes = filter_failure_codes(
+                res.failure_codes,
+                {
                     "PHANTOM_CITATION",
                     "MISATTRIBUTED_CITATION",
                     "MISSING_CITATION",
                     "FABRICATED_QUOTE",
-                }
-            ]
+                },
+            )
             if any(c in {"PHANTOM_CITATION", "FABRICATED_QUOTE"} for c in cit_codes):
                 cit_status, cit_sev = CheckStatus.FAIL, Severity.HIGH
             elif cit_codes:
@@ -713,18 +709,16 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
                 )
             )
             # Claim groundedness check
-            claim_codes = [
-                c
-                for c in res.failure_codes
-                if c
-                in {
+            claim_codes = filter_failure_codes(
+                res.failure_codes,
+                {
                     "HALLUCINATED_CLAIM",
                     "CONTRADICTED_CLAIM",
                     "NUMERIC_MISMATCH",
                     "PARTIALLY_SUPPORTED_CLAIM",
                     "GROUNDEDNESS_CALIBRATION_MISMATCH",
-                }
-            ]
+                },
+            )
             if not res.is_grounded or res.matches_expected is False:
                 cl_status = CheckStatus.FAIL
                 cl_sev = (
@@ -757,16 +751,13 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
         for r in results:
             agg_claim_counts.update(r.claim_status_counts)
 
-        labeled = [r for r in results if r.matches_expected is not None]
-        cal_acc = (
-            round(sum(1 for r in labeled if r.matches_expected) / len(labeled), 4)
-            if labeled
-            else None
+        cal_acc, cal_matched, cal_total = compute_calibration_accuracy(
+            r.matches_expected for r in results
         )
         if cal_acc is not None:
             notes.append(
                 f"Verifier calibration vs gold groundedness labels: "
-                f"{sum(1 for r in labeled if r.matches_expected)}/{len(labeled)} ({cal_acc:.1%})."
+                f"{cal_matched}/{cal_total} ({cal_acc:.1%})."
             )
 
         grounded_cases = sum(1 for r in results if r.is_grounded)
@@ -775,10 +766,7 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
             f"{grounded_cases}/{len(results)} met full groundedness criteria."
         )
 
-        passed, warned, failed, total = summarize_check_counts(checks)
-        overall_score = round(sum(r.composite_score for r in results) / len(results), 4)
-        status = derive_status(overall_score, failed, warned, pass_threshold=0.80, warn_threshold=0.55)
-
+        overall_score = safe_mean([r.composite_score for r in results])
         summary_metrics = {
             "total_cases": len(results),
             "grounded_cases": grounded_cases,
@@ -788,48 +776,31 @@ class RAGVerificationEvaluator(BaseEvaluator[RAGVerificationDataset]):
             "partially_supported_claims": agg_claim_counts.get("partially_supported", 0),
             "unsupported_claims": agg_claim_counts.get("unsupported", 0),
             "contradicted_claims": agg_claim_counts.get("contradicted", 0),
-            "mean_groundedness_score": round(
-                sum(r.groundedness_score for r in results) / len(results), 4
-            ),
-            "mean_hallucination_rate": round(
-                sum(r.hallucination_rate for r in results) / len(results), 4
-            ),
-            "mean_retrieval_relevance": round(
-                sum(r.retrieval_relevance_score for r in results) / len(results), 4
-            ),
-            "mean_context_coverage": round(
-                sum(r.context_coverage_score for r in results) / len(results), 4
-            ),
-            "mean_citation_support": round(
-                sum(r.citation_support_score for r in results) / len(results), 4
-            ),
+            "mean_groundedness_score": safe_mean([r.groundedness_score for r in results]),
+            "mean_hallucination_rate": safe_mean([r.hallucination_rate for r in results]),
+            "mean_retrieval_relevance": safe_mean([r.retrieval_relevance_score for r in results]),
+            "mean_context_coverage": safe_mean([r.context_coverage_score for r in results]),
+            "mean_citation_support": safe_mean([r.citation_support_score for r in results]),
             "calibration_accuracy": cal_acc,
         }
 
-        return ModuleReport(
-            module=self.module_name,
-            display_name=self.display_name,
-            generated_at=utc_now_iso(timestamp),
+        return self.build_report(
+            metadata=dataset.metadata,
+            checks=checks,
+            score=overall_score,
+            summary_metrics=summary_metrics,
+            notes=notes,
+            details={
+                "claim_status_totals": dict(sorted(agg_claim_counts.items())),
+                "case_results": [r.model_dump(mode="json") for r in results],
+            },
+            fixture_source=fixture_source,
+            timestamp=timestamp,
             execution_mode=(
                 ExecutionMode.EXTERNAL_ADAPTER
                 if self.claim_adapter is not None
                 else ExecutionMode.OFFLINE_DETERMINISTIC
             ),
-            status=status,
-            score=overall_score,
-            passed_checks=passed,
-            warned_checks=warned,
-            failed_checks=failed,
-            total_checks=total,
-            fixture_source=fixture_source,
-            synthetic_data_used=dataset.metadata.synthetic_fixture,
-            fixture_notice=dataset.metadata.fixture_notice,
-            summary_metrics=summary_metrics,
-            failure_taxonomy_counts=count_failure_codes(checks),
-            notes=notes,
-            checks=checks,
-            details={
-                "claim_status_totals": dict(sorted(agg_claim_counts.items())),
-                "case_results": [r.model_dump(mode="json") for r in results],
-            },
+            pass_threshold=0.80,
+            warn_threshold=0.55,
         )

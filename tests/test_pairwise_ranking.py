@@ -169,7 +169,7 @@ def test_bradley_terry_ranking_order_and_ties() -> None:
 
 
 def test_schema_validation_guards() -> None:
-    with pytest.raises(ValidationError, match="sum to 1.0"):
+    with pytest.raises(ValidationError, match=r"sum to 1\.0"):
         RubricWeights(accuracy=0.5, instruction_adherence=0.5, reasoning_depth=0.1, factuality=0.0, clarity=0.0)
     with pytest.raises(ValidationError, match="min_words"):
         PromptConstraints(min_words=50, max_words=10)
@@ -201,8 +201,8 @@ def test_pairwise_module_sample_run_and_external_adapter_hook(
         def judge_pair(self, request: PairwiseJudgeRequest) -> PairwiseJudgeResponse:
             return PairwiseJudgeResponse(
                 winner="B",
-                scores_a={c: 2.0 for c in request.criteria},
-                scores_b={c: 4.5 for c in request.criteria},
+                scores_a=dict.fromkeys(request.criteria, 2.0),
+                scores_b=dict.fromkeys(request.criteria, 4.5),
                 rationale="Stub judge prefers B.",
                 adapter_name=self.name,
             )
@@ -219,3 +219,44 @@ def test_pairwise_module_sample_run_and_external_adapter_hook(
     j = ev.score_pair(ex)
     assert j.winner == PairwiseVerdict.B
     assert j.judge_source == "adapter:stub-offline-judge"
+
+
+def test_pairwise_edge_cases_and_winner_override() -> None:
+    with pytest.raises(ValueError, match="finite"):
+        compute_cohens_kappa([1.0, float("nan")], [1.0, 2.0])
+    with pytest.raises(ValueError, match="finite"):
+        compute_krippendorffs_alpha({"r1": [1.0, float("inf")], "r2": [1.0, 2.0]})
+    with pytest.raises(ValueError, match="Invalid match winner"):
+        compute_bradley_terry_ratings([("m1", "m2", "INVALID")])
+    with pytest.raises(ValueError, match="max_iter"):
+        compute_bradley_terry_ratings([("m1", "m2", "A")], max_iter=0)
+
+    ex = PairwiseExample(
+        example_id="DUP-1",
+        prompt="Explain WAL.",
+        model_a="m1",
+        model_b="m2",
+        response_a="Write-ahead logging records changes before applying them.",
+        response_b="Short.",
+    )
+    with pytest.raises(ValidationError, match="Duplicate"):
+        PairwiseRankingDataset(examples=[ex, ex])
+
+    class WinnerOnlyJudge:
+        @property
+        def name(self) -> str:
+            return "winner-only"
+
+        def judge_pair(self, request: PairwiseJudgeRequest) -> PairwiseJudgeResponse:
+            return PairwiseJudgeResponse(
+                winner="B",
+                scores_a={},
+                scores_b={},
+                rationale="Override winner without criterion scores.",
+                adapter_name=self.name,
+            )
+
+    verdict = PairwiseRankingEvaluator(judge_adapter=WinnerOnlyJudge()).score_pair(ex)
+    assert verdict.winner == PairwiseVerdict.B
+    assert verdict.judge_source == "adapter:winner-only"
+

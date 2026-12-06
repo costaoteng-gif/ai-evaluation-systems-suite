@@ -5,15 +5,29 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from pydantic import ValidationError
 
-from ai_eval_suite.core.base import SUITE_VERSION, CheckStatus, ModuleReport, SuiteReport
+from ai_eval_suite.core.base import (
+    SUITE_VERSION,
+    CheckStatus,
+    ModuleReport,
+    SuiteReport,
+)
 from ai_eval_suite.core.fixtures import generate_sample_fixtures
-from ai_eval_suite.core.reporting import render_json, render_markdown, write_report_files
-from ai_eval_suite.registry import MODULE_ORDER, SuiteRunner, get_module_descriptor, list_modules
+from ai_eval_suite.core.reporting import (
+    render_json,
+    render_markdown,
+    write_report_files,
+)
+from ai_eval_suite.registry import (
+    MODULE_ORDER,
+    SuiteRunner,
+    get_module_descriptor,
+    list_modules,
+)
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -187,13 +201,11 @@ def _format_terminal_summary(report: ModuleReport | SuiteReport, written: list[P
                 f"{k}={v}" for k, v in sorted(report.failure_taxonomy_counts.items())
             )
             lines.append(f"Taxonomy flags: {top_codes}")
-        for note in report.notes:
-            lines.append(f"  - {note}")
+        lines.extend(f"  - {note}" for note in report.notes)
 
     if written:
         lines.append("Exported reports:")
-        for p in written:
-            lines.append(f"  * {p}")
+        lines.extend(f"  * {p}" for p in written)
     return "\n".join(lines)
 
 
@@ -224,6 +236,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
             file=sys.stderr,
         )
         return 2
+    if args.timestamp is not None and not args.timestamp.strip():
+        print("Error: --timestamp cannot be empty or whitespace.", file=sys.stderr)
+        return 2
 
     runner = SuiteRunner()
     try:
@@ -236,7 +251,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         else:
             selected = None if (args.run_all or not args.module) else args.module
             report = runner.run_suite(selected, timestamp=args.timestamp)
-    except (FileNotFoundError, KeyError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, KeyError, ValueError, json.JSONDecodeError) as exc:
         print(f"Error loading dataset: {exc}", file=sys.stderr)
         return 1
     except ValidationError as exc:
@@ -245,8 +260,14 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
     written: list[Path] = []
     if args.output_dir is not None:
-        export_formats = ("json", "markdown") if args.format in {"summary", "both"} else (args.format,)
-        written = write_report_files(report, args.output_dir, formats=export_formats)
+        export_formats = (
+            ("json", "markdown") if args.format in {"summary", "both"} else (args.format,)
+        )
+        try:
+            written = write_report_files(report, args.output_dir, formats=export_formats)
+        except (OSError, ValueError) as exc:
+            print(f"Error writing reports: {exc}", file=sys.stderr)
+            return 1
 
     if args.format == "json":
         print(render_json(report), end="")
@@ -277,7 +298,7 @@ def _cmd_generate_fixtures(args: argparse.Namespace) -> int:
             modules=args.module,
             overwrite=not args.no_overwrite,
         )
-    except (FileExistsError, KeyError, OSError) as exc:
+    except (KeyError, OSError) as exc:
         print(f"Error generating fixtures: {exc}", file=sys.stderr)
         return 1
     print(f"Generated {len(written)} deterministic synthetic fixture file(s) in {args.output_dir}:")
@@ -290,7 +311,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     runner = SuiteRunner()
     try:
         _, source_label, schema_name = runner.validate_input(args.module, input_path=args.input)
-    except (FileNotFoundError, KeyError, ValueError, json.JSONDecodeError) as exc:
+    except (OSError, KeyError, ValueError, json.JSONDecodeError) as exc:
         print(f"INVALID ({args.module}): {exc}", file=sys.stderr)
         return 1
     except ValidationError as exc:

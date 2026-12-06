@@ -141,3 +141,37 @@ def test_quant_rounding_unit_missing_step_and_unsafe_candidate_sql() -> None:
     assert "SQL_SYNTAX_OR_SAFETY_ERROR" in res.failure_codes
     assert res.step_results[0].reference_self_consistent is True
     assert CandidateStep(step_id="S1", computed_value=33.33, unit="USD").unit == "USD"
+
+
+def test_quant_formula_limits_and_broken_sqlite_setup() -> None:
+    for unsafe_expr in ("2 ** 10000", "pow(2, 10000)", "pow(2, 3, 5)", "round(1.23, 500)", "10.0 ** 400"):
+        with pytest.raises(FormulaEvaluationError):
+            safe_eval_formula(unsafe_expr, {})
+
+    task = QuantTask(
+        task_id="Q-BAD-SQL",
+        title="Broken SQL setup",
+        domain=QuantDomain.CORPORATE_FINANCE,
+        prompt="Broken setup SQL check.",
+        inputs={"x": 10.0},
+        reference_steps=[
+            StepSpec(step_id="S1", variable_name="y", description="identity", formula="x", expected_value=10.0)
+        ],
+        expected_final_value=10.0,
+        sqlite_setup_sql=["CREATE INVALID TABLE SYNTAX"],
+        sql_checks=[
+            SQLCheckSpec(
+                check_name="c1",
+                reference_sql="SELECT 10.0",
+                expected_value=10.0,
+            )
+        ],
+        candidate=CandidateSolution(
+            steps=[CandidateStep(step_id="S1", computed_value=10.0)],
+            final_value=10.0,
+        ),
+    )
+    res = QuantReasoningEvaluator().evaluate_task(task)
+    assert res.passed is False
+    assert "SQL_SYNTAX_OR_SAFETY_ERROR" in res.failure_codes
+

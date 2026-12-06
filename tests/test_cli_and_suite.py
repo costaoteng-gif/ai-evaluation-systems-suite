@@ -151,3 +151,35 @@ def test_python_module_invocation_and_unknown_registry_key() -> None:
 
     with pytest.raises(KeyError, match="Unknown module"):
         SuiteRunner().run_module("nonexistent_module")
+
+
+def test_suite_runner_and_cli_edge_cases(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], fixed_timestamp: str
+) -> None:
+    runner = SuiteRunner()
+    with pytest.raises(ValueError, match="At least one module"):
+        runner.run_suite(modules=[])
+
+    # Duplicate module keys are deduplicated while preserving order
+    dedup = runner.run_suite(
+        modules=["rag_verification", "rag_verification"], timestamp=fixed_timestamp
+    )
+    assert dedup.modules_run == ["rag_verification"]
+
+    # Blank --timestamp rejected with exit code 2
+    assert main(["run", "--module", "rag_verification", "--timestamp", "   "]) == 2
+    assert "timestamp" in capsys.readouterr().err.lower()
+
+    # Non-existent input path returns clean exit code 1
+    assert main(["validate", "--module", "rag_verification", "--input", str(tmp_path / "nope.json")]) == 1
+    assert capsys.readouterr().err
+
+    # Unwritable output target (regular file where dir expected) exits cleanly with code 1
+    blocker = tmp_path / "not_a_dir"
+    blocker.write_text("x", encoding="utf-8")
+    assert (
+        main(["run", "--module", "rag_verification", "--output-dir", str(blocker), "--format", "json"])
+        == 1
+    )
+    assert capsys.readouterr().err
+

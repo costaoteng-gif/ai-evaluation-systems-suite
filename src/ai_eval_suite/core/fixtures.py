@@ -8,8 +8,9 @@ access, zero real credentials, and zero real personally identifiable information
 from __future__ import annotations
 
 import json
+from collections.abc import Callable, Sequence
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from ai_eval_suite.core.base import DEFAULT_FIXTURE_NOTICE
 
@@ -1830,23 +1831,26 @@ def default_fixture_path(module_name: str) -> Path | None:
     return candidate if candidate.is_file() else None
 
 
+def _read_json_object(path: Path) -> dict[str, Any]:
+    if not path.is_file():
+        raise FileNotFoundError(f"Input dataset file not found: {path}")
+    raw = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(raw, dict):
+        raise ValueError(f"Input dataset at {path} must contain a top-level JSON object.")
+    return raw
+
+
 def load_fixture_payload(
     module_name: str, input_path: str | Path | None = None
 ) -> tuple[dict[str, Any], str]:
     """Load JSON payload from ``input_path``, bundled ``data/samples/``, or deterministic generator."""
     if input_path is not None:
         path = Path(input_path)
-        if not path.is_file():
-            raise FileNotFoundError(f"Input dataset file not found: {path}")
-        raw = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(raw, dict):
-            raise ValueError(f"Input dataset at {path} must contain a top-level JSON object.")
-        return raw, str(path)
+        return _read_json_object(path), str(path)
 
     bundled = default_fixture_path(module_name)
     if bundled is not None:
-        raw = json.loads(bundled.read_text(encoding="utf-8"))
-        return raw, str(bundled)
+        return _read_json_object(bundled), str(bundled)
 
     if module_name not in FIXTURE_BUILDERS:
         raise KeyError(f"Unknown evaluation module: '{module_name}'.")
@@ -1856,19 +1860,20 @@ def load_fixture_payload(
 def generate_sample_fixtures(
     output_dir: str | Path,
     *,
-    modules: list[str] | None = None,
+    modules: Sequence[str] | None = None,
     overwrite: bool = True,
 ) -> list[Path]:
     """Write deterministic synthetic sample fixture JSON files to ``output_dir``."""
-    out = Path(output_dir)
-    out.mkdir(parents=True, exist_ok=True)
-    targets = modules if modules is not None else list(FIXTURE_BUILDERS.keys())
-    written: list[Path] = []
+    targets = list(dict.fromkeys(modules)) if modules is not None else list(FIXTURE_BUILDERS.keys())
     for mod in targets:
         if mod not in FIXTURE_BUILDERS:
             raise KeyError(
                 f"Unknown module '{mod}'. Valid modules: {', '.join(FIXTURE_BUILDERS.keys())}."
             )
+    out = Path(output_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    for mod in targets:
         target_file = out / FIXTURE_FILENAMES[mod]
         if target_file.exists() and not overwrite:
             raise FileExistsError(

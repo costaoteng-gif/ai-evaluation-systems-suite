@@ -2,17 +2,22 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Literal
 
 from pydantic import Field, model_validator
 
-from ai_eval_suite.core.base import FixtureMetadata, StrictModel
+from ai_eval_suite.core.base import (
+    FixtureMetadata,
+    StrictModel,
+    ensure_unique_ids,
+    ensure_weights_sum_to_one,
+)
 
 LabelValue = str | int | float
 
 
-class RubricCriterion(str, Enum):
+class RubricCriterion(StrEnum):
     """Five-criterion multi-dimensional human-preference rubric."""
 
     ACCURACY = "accuracy"
@@ -31,7 +36,7 @@ DEFAULT_RUBRIC_WEIGHTS: dict[RubricCriterion, float] = {
 }
 
 
-class PairwiseVerdict(str, Enum):
+class PairwiseVerdict(StrEnum):
     """Normalized pairwise comparison outcome."""
 
     A = "A"
@@ -39,7 +44,7 @@ class PairwiseVerdict(str, Enum):
     TIE = "tie"
 
 
-class ExpectedFormat(str, Enum):
+class ExpectedFormat(StrEnum):
     """Optional structural formatting instruction checked under instruction adherence."""
 
     ANY = "any"
@@ -60,15 +65,7 @@ class RubricWeights(StrictModel):
 
     @model_validator(mode="after")
     def _validate_sum(self) -> RubricWeights:
-        total = (
-            self.accuracy
-            + self.instruction_adherence
-            + self.reasoning_depth
-            + self.factuality
-            + self.clarity
-        )
-        if abs(total - 1.0) > 1e-6:
-            raise ValueError(f"Rubric weights must sum to 1.0, got {total:.6f}.")
+        ensure_weights_sum_to_one(self.as_dict().values(), "Rubric weights")
         return self
 
     def as_dict(self) -> dict[RubricCriterion, float]:
@@ -271,6 +268,7 @@ class AnnotationMatrixSpec(StrictModel):
     def _validate_lengths(self) -> AnnotationMatrixSpec:
         if len(self.raters) < 2:
             raise ValueError("AnnotationMatrixSpec requires at least 2 raters.")
+        ensure_unique_ids(self.item_ids, "item_id", context=f"Study '{self.study_id}'")
         expected = len(self.item_ids)
         for rater_name, ratings in self.raters.items():
             if len(ratings) != expected:
@@ -293,9 +291,6 @@ class PairwiseRankingDataset(StrictModel):
     def _validate_non_empty(self) -> PairwiseRankingDataset:
         if not self.examples and not self.iaa_studies:
             raise ValueError("PairwiseRankingDataset must contain at least one example or IAA study.")
-        seen_ids: set[str] = set()
-        for ex in self.examples:
-            if ex.example_id in seen_ids:
-                raise ValueError(f"Duplicate example_id detected: '{ex.example_id}'.")
-            seen_ids.add(ex.example_id)
+        ensure_unique_ids((ex.example_id for ex in self.examples), "example_id")
+        ensure_unique_ids((st.study_id for st in self.iaa_studies), "study_id")
         return self

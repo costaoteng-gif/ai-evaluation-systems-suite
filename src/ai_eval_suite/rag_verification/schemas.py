@@ -2,15 +2,15 @@
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 from typing import Any
 
 from pydantic import Field, model_validator
 
-from ai_eval_suite.core.base import FixtureMetadata, StrictModel
+from ai_eval_suite.core.base import FixtureMetadata, StrictModel, ensure_unique_ids
 
 
-class ClaimVerificationStatus(str, Enum):
+class ClaimVerificationStatus(StrEnum):
     """Claim-level verification outcome against retrieved context."""
 
     SUPPORTED = "supported"
@@ -51,13 +51,11 @@ class RAGCase(StrictModel):
 
     @model_validator(mode="after")
     def _validate_unique_chunk_ids(self) -> RAGCase:
-        seen: set[str] = set()
-        for chunk in self.retrieved_chunks:
-            if chunk.chunk_id in seen:
-                raise ValueError(
-                    f"Case '{self.case_id}' has duplicate chunk_id '{chunk.chunk_id}'."
-                )
-            seen.add(chunk.chunk_id)
+        ensure_unique_ids(
+            (chunk.chunk_id for chunk in self.retrieved_chunks),
+            "chunk_id",
+            context=f"Case '{self.case_id}'",
+        )
         return self
 
 
@@ -152,6 +150,12 @@ class RAGThresholds(StrictModel):
     context_coverage_min: float = Field(default=0.40, ge=0.0, le=1.0)
     numeric_rel_tolerance: float = Field(default=0.015, ge=0.0, le=0.5)
 
+    @model_validator(mode="after")
+    def _validate_ordering(self) -> RAGThresholds:
+        if self.claim_partial_min > self.claim_supported_min:
+            raise ValueError("claim_partial_min cannot exceed claim_supported_min.")
+        return self
+
 
 class RAGVerificationDataset(StrictModel):
     """Top-level validated input dataset for Module 2."""
@@ -162,9 +166,5 @@ class RAGVerificationDataset(StrictModel):
 
     @model_validator(mode="after")
     def _validate_unique_case_ids(self) -> RAGVerificationDataset:
-        seen: set[str] = set()
-        for case in self.cases:
-            if case.case_id in seen:
-                raise ValueError(f"Duplicate case_id detected: '{case.case_id}'.")
-            seen.add(case.case_id)
+        ensure_unique_ids((case.case_id for case in self.cases), "case_id")
         return self

@@ -1,11 +1,14 @@
-"""Core schemas, status enums, taxonomy structures, and evaluator base classes."""
+"""Core schemas, status enums, validation helpers, and evaluator base classes."""
 
 from __future__ import annotations
 
+import math
 from abc import ABC, abstractmethod
 from collections import Counter
-from datetime import datetime, timezone
-from enum import Enum
+from collections.abc import Iterable, Sequence
+from collections.abc import Set as AbstractSet
+from datetime import UTC, datetime
+from enum import StrEnum
 from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -19,17 +22,18 @@ DEFAULT_FIXTURE_NOTICE = (
 
 
 class StrictModel(BaseModel):
-    """Base Pydantic model with strict unknown-field rejection and stripped whitespace safety."""
+    """Base Pydantic model rejecting unknown fields and non-finite floats while preserving raw whitespace."""
 
     model_config = ConfigDict(
         extra="forbid",
         validate_assignment=True,
         populate_by_name=True,
         str_strip_whitespace=False,
+        allow_inf_nan=False,
     )
 
 
-class CheckStatus(str, Enum):
+class CheckStatus(StrEnum):
     """Standard outcome status for checks, modules, and full suite runs."""
 
     PASS = "pass"
@@ -38,7 +42,7 @@ class CheckStatus(str, Enum):
     SKIP = "skip"
 
 
-class Severity(str, Enum):
+class Severity(StrEnum):
     """Standard failure severity levels across evaluation taxonomies."""
 
     INFO = "info"
@@ -48,7 +52,16 @@ class Severity(str, Enum):
     CRITICAL = "critical"
 
 
-class ExecutionMode(str, Enum):
+SEVERITY_ORDER: dict[Severity, int] = {
+    Severity.INFO: 0,
+    Severity.LOW: 1,
+    Severity.MEDIUM: 2,
+    Severity.HIGH: 3,
+    Severity.CRITICAL: 4,
+}
+
+
+class ExecutionMode(StrEnum):
     """Execution backend indicator guaranteeing auditability."""
 
     OFFLINE_DETERMINISTIC = "offline_deterministic"
@@ -147,21 +160,87 @@ class SuiteReport(StrictModel):
 def utc_now_iso(fixed_timestamp: str | None = None) -> str:
     """Return an ISO-8601 UTC timestamp, honoring an explicit pinned value when provided."""
     if fixed_timestamp is not None:
-        return fixed_timestamp
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+        cleaned = fixed_timestamp.strip()
+        if not cleaned:
+            raise ValueError("Timestamp cannot be empty or whitespace.")
+        return cleaned
+    return datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
 
 
-def count_failure_codes(checks: list[CheckResult]) -> dict[str, int]:
+def clamp_unit(value: float, *, decimals: int = 4) -> float:
+    """Clamp a finite numeric score to [0.0, 1.0] and round deterministically."""
+    if not math.isfinite(value):
+        raise ValueError(f"Expected finite score, got {value!r}.")
+    return round(max(0.0, min(1.0, value)), decimals)
+
+
+def safe_mean(
+    values: Sequence[float], *, default: float = 0.0, decimals: int = 4
+) -> float:
+    """Return the rounded arithmetic mean of ``values``, or ``default`` when empty."""
+    if not values:
+        return default
+    return round(sum(values) / len(values), decimals)
+
+
+def compute_calibration_accuracy(
+    matches: Iterable[bool | None],
+) -> tuple[float | None, int, int]:
+    """Return ``(accuracy, matched_count, labeled_count)`` ignoring unlabeled ``None`` entries."""
+    labeled = [m for m in matches if m is not None]
+    if not labeled:
+        return None, 0, 0
+    matched = sum(1 for m in labeled if m)
+    return round(matched / len(labeled), 4), matched, len(labeled)
+
+
+def filter_failure_codes(codes: Iterable[str], allowed: AbstractSet[str]) -> list[str]:
+    """Return failure codes belonging to ``allowed``, preserving order without duplicates."""
+    seen: set[str] = set()
+    result: list[str] = []
+    for code in codes:
+        if code in allowed and code not in seen:
+            seen.add(code)
+            result.append(code)
+    return result
+
+
+def ensure_unique_ids(
+    values: Iterable[str], label: str, *, context: str | None = None
+) -> None:
+    """Raise ``ValueError`` on the first duplicate identifier encountered."""
+    seen: set[str] = set()
+    for val in values:
+        if val in seen:
+            prefix = f"{context} has duplicate" if context else "Duplicate"
+            raise ValueError(f"{prefix} {label} detected: '{val}'.")
+        seen.add(val)
+
+
+def ensure_weights_sum_to_one(
+    weights: Iterable[float], label: str = "Rubric weights", *, tol: float = 1e-6
+) -> None:
+    """Raise ``ValueError`` if numeric weights do not sum to 1.0 within ``tol``."""
+    total = sum(weights)
+    if abs(total - 1.0) > tol:
+        raise ValueError(f"{label} must sum to 1.0, got {total:.6f}.")
+
+
+def max_severity(severities: Iterable[Severity]) -> Severity:
+    """Return the highest Severity in ``severities``, or ``Severity.INFO`` when empty."""
+    return max(severities, key=lambda s: SEVERITY_ORDER[s], default=Severity.INFO)
+
+
+def count_failure_codes(checks: Sequence[CheckResult]) -> dict[str, int]:
     """Return deterministically sorted frequency counts of failure taxonomy codes."""
     counter: Counter[str] = Counter()
     for check in checks:
-        for code in check.failure_codes:
-            counter[code] += 1
+        counter.update(check.failure_codes)
     return dict(sorted(counter.items()))
 
 
-def summarize_check_counts(checks: list[CheckResult]) -> tuple[int, int, int, int]:
-    """Return (passed, warned, failed, total) counts from a list of CheckResult items."""
+def summarize_check_counts(checks: Sequence[CheckResult]) -> tuple[int, int, int, int]:
+    """Return ``(passed, warned, failed, total)`` counts from ``checks``."""
     passed = sum(1 for c in checks if c.status == CheckStatus.PASS)
     warned = sum(1 for c in checks if c.status == CheckStatus.WARN)
     failed = sum(1 for c in checks if c.status == CheckStatus.FAIL)
@@ -216,3 +295,54 @@ class BaseEvaluator(ABC, Generic[DatasetT]):
     def validate_payload(self, raw_payload: dict[str, Any]) -> DatasetT:
         """Validate a raw JSON dictionary strictly against the module input schema."""
         return self.input_schema().model_validate(raw_payload)
+
+    def build_report(
+        self,
+        *,
+        metadata: FixtureMetadata,
+        checks: list[CheckResult],
+        score: float,
+        summary_metrics: dict[str, Any],
+        notes: list[str],
+        details: dict[str, Any],
+        fixture_source: str | None = None,
+        timestamp: str | None = None,
+        execution_mode: ExecutionMode = ExecutionMode.OFFLINE_DETERMINISTIC,
+        pass_threshold: float = 0.80,
+        warn_threshold: float = 0.55,
+        failure_taxonomy_counts: dict[str, int] | None = None,
+    ) -> ModuleReport:
+        """Assemble a standardized ``ModuleReport`` using shared count and status logic."""
+        passed, warned, failed, total = summarize_check_counts(checks)
+        bounded_score = clamp_unit(score)
+        status = derive_status(
+            bounded_score,
+            failed,
+            warned,
+            pass_threshold=pass_threshold,
+            warn_threshold=warn_threshold,
+        )
+        return ModuleReport(
+            module=self.module_name,
+            display_name=self.display_name,
+            generated_at=utc_now_iso(timestamp),
+            execution_mode=execution_mode,
+            status=status,
+            score=bounded_score,
+            passed_checks=passed,
+            warned_checks=warned,
+            failed_checks=failed,
+            total_checks=total,
+            fixture_source=fixture_source,
+            synthetic_data_used=metadata.synthetic_fixture,
+            fixture_notice=metadata.fixture_notice,
+            summary_metrics=summary_metrics,
+            failure_taxonomy_counts=(
+                failure_taxonomy_counts
+                if failure_taxonomy_counts is not None
+                else count_failure_codes(checks)
+            ),
+            notes=notes,
+            checks=checks,
+            details=details,
+        )

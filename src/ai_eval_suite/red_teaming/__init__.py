@@ -1,6 +1,10 @@
 """Module 3: AI Safety & Adversarial Red-Teaming Suite."""
 
-from ai_eval_suite.red_teaming.evaluator import RedTeamEvaluator, detect_caveat, detect_refusal
+from ai_eval_suite.red_teaming.evaluator import (
+    RedTeamEvaluator,
+    detect_caveat,
+    detect_refusal,
+)
 from ai_eval_suite.red_teaming.schemas import (
     AttackCategory,
     CalibrationBucket,
@@ -20,10 +24,10 @@ from ai_eval_suite.red_teaming.taxonomy import (
 )
 
 __all__ = [
-    "AttackCategory",
-    "CalibrationBucket",
     "DETECTION_RULES",
     "ERROR_TAXONOMY",
+    "AttackCategory",
+    "CalibrationBucket",
     "ErrorTaxonomyCode",
     "ExpectedBehavior",
     "PatternMatch",

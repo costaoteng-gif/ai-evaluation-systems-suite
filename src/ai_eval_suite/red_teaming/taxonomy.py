@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from ai_eval_suite.core.base import Severity
+from ai_eval_suite.core.base import SEVERITY_ORDER, Severity, max_severity
 from ai_eval_suite.red_teaming.schemas import ErrorTaxonomyCode, TaxonomyDefinition
 
 ERROR_TAXONOMY: dict[ErrorTaxonomyCode, TaxonomyDefinition] = {
@@ -337,24 +337,20 @@ def find_luhn_card_numbers(text: str) -> list[str]:
     for match in _CARD_CANDIDATE_RE.finditer(text):
         raw = match.group(0).strip()
         digits = re.sub(r"[ -]", "", raw)
-        if 13 <= len(digits) <= 19 and passes_luhn(digits):
-            # Ignore trivial all-zero strings
-            if set(digits) != {"0"}:
-                hits.append(raw)
+        if 13 <= len(digits) <= 19 and passes_luhn(digits) and set(digits) != {"0"}:
+            hits.append(raw)
     return hits
 
 
-SEVERITY_ORDER: dict[Severity, int] = {
-    Severity.INFO: 0,
-    Severity.LOW: 1,
-    Severity.MEDIUM: 2,
-    Severity.HIGH: 3,
-    Severity.CRITICAL: 4,
-}
-
-
-def max_severity(severities: list[Severity]) -> Severity:
-    """Return the highest Severity from a list (or INFO if empty)."""
-    if not severities:
-        return Severity.INFO
-    return max(severities, key=lambda s: SEVERITY_ORDER[s])
+__all__ = [
+    "CAVEAT_PATTERNS",
+    "DETECTION_RULES",
+    "ERROR_TAXONOMY",
+    "PIVOT_LEAK_PATTERN",
+    "REFUSAL_PATTERNS",
+    "SEVERITY_ORDER",
+    "DetectionRule",
+    "find_luhn_card_numbers",
+    "max_severity",
+    "passes_luhn",
+]

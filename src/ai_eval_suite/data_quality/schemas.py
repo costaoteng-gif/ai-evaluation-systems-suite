@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from enum import Enum
+import re
+from enum import StrEnum
 from typing import Any, Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
-from ai_eval_suite.core.base import FixtureMetadata, Severity, StrictModel
+from ai_eval_suite.core.base import FixtureMetadata, Severity, StrictModel, ensure_unique_ids
+from ai_eval_suite.core.sql import SAFE_SQL_IDENT_PATTERN
 
-SAFE_SQL_IDENT_PATTERN = r"^[a-zA-Z_][a-zA-Z0-9_]{0,63}$"
 
-
-class ColumnType(str, Enum):
+class ColumnType(StrEnum):
     """Supported logical column data types."""
 
     INTEGER = "integer"
@@ -24,7 +24,7 @@ class ColumnType(str, Enum):
     CURRENCY_CODE = "currency_code"
 
 
-class DefectMode(str, Enum):
+class DefectMode(StrEnum):
     """Structured defect-mode taxonomy for data quality audits."""
 
     SCHEMA_MISSING_COLUMN = "DQ-01_SCHEMA_MISSING_COLUMN"
@@ -61,6 +61,16 @@ class ColumnRule(StrictModel):
     allowed_values: list[str] | None = None
     check_case_drift: bool = False
     disallow_surrounding_whitespace: bool = True
+
+    @field_validator("regex")
+    @classmethod
+    def _validate_regex(cls, value: str | None) -> str | None:
+        if value is not None:
+            try:
+                re.compile(value)
+            except re.error as exc:
+                raise ValueError(f"Invalid regex pattern {value!r}: {exc}") from exc
+        return value
 
     @model_validator(mode="after")
     def _validate_bounds(self) -> ColumnRule:
@@ -122,10 +132,12 @@ class TableSpec(StrictModel):
 
     @model_validator(mode="after")
     def _validate_refs(self) -> TableSpec:
-        col_names = [c.name for c in self.columns]
-        if len(col_names) != len(set(col_names)):
-            raise ValueError(f"Table '{self.table_name}' contains duplicate column rule names.")
-        col_set = set(col_names)
+        ctx = f"Table '{self.table_name}'"
+        ensure_unique_ids((c.name for c in self.columns), "column rule name", context=ctx)
+        ensure_unique_ids(
+            (r.rule_name for r in self.cross_field_rules), "cross_field_rule name", context=ctx
+        )
+        col_set = {c.name for c in self.columns}
         for pk in self.primary_key:
             if pk not in col_set:
                 raise ValueError(
@@ -192,7 +204,7 @@ class SQLAuditLogEntry(StrictModel):
 
 
 class TableAuditSummary(StrictModel):
-    """Per-table audit summary and 5-dimension Data Quality Index (0–100)."""
+    """Per-table audit summary and 5-dimension Data Quality Index (0-100)."""
 
     table_name: str
     row_count: int = Field(..., ge=0)
@@ -225,9 +237,8 @@ class DataQualityDataset(StrictModel):
 
     @model_validator(mode="after")
     def _validate_tables(self) -> DataQualityDataset:
-        names = [t.table_name for t in self.tables]
-        if len(names) != len(set(names)):
-            raise ValueError("Duplicate table_name detected in DataQualityDataset.")
+        ensure_unique_ids((t.table_name for t in self.tables), "table_name")
+        ensure_unique_ids((q.query_id for q in self.custom_sql_queries), "query_id")
         table_map = {t.table_name: {c.name for c in t.columns} for t in self.tables}
         for t in self.tables:
             for fk in t.foreign_keys:

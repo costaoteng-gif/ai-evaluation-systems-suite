@@ -191,6 +191,9 @@ _NUMBER_RE = re.compile(
 _NUMERIC_CORE_RE = re.compile(r"-?\d+(?:,\d{3})*(?:\.\d+)?")
 _CITATION_RE = re.compile(r"\[([A-Za-z0-9][A-Za-z0-9_.:-]{0,40})\]")
 _PROPER_NOUN_RE = re.compile(r"(?<!^)(?<![.!?]\s)\b([A-Z][a-z]{2,}(?:\s+[A-Z][a-z]{2,})*)\b")
+BULLET_LINE_RE = re.compile(r"^\s*[-*•]\s+\S")
+NUMBERED_LINE_RE = re.compile(r"^\s*\d+[.)]\s+\S")
+MARKDOWN_TABLE_RE = re.compile(r"\|.+\|\s*\n\s*\|[-: |]+\|")
 
 
 def normalize_whitespace(text: str) -> str:
@@ -476,9 +479,19 @@ def flesch_reading_ease(text: str) -> float:
     return round(max(0.0, min(100.0, raw)), 2)
 
 
+def count_bullet_lines(text: str) -> int:
+    """Count non-empty Markdown bullet lines in ``text``."""
+    return sum(1 for ln in text.splitlines() if BULLET_LINE_RE.match(ln))
+
+
+def count_numbered_lines(text: str) -> int:
+    """Count non-empty Markdown numbered list lines in ``text``."""
+    return sum(1 for ln in text.splitlines() if NUMBERED_LINE_RE.match(ln))
+
+
 def redact_sensitive_snippet(snippet: str, visible_chars: int = 4) -> str:
     """Mask the interior of a matched credential or PII pattern for safe audit logging."""
     clean = snippet.strip()
-    if len(clean) <= visible_chars * 2:
+    if visible_chars <= 0 or len(clean) <= visible_chars * 2:
         return "*" * len(clean)
     return f"{clean[:visible_chars]}...<REDACTED>...{clean[-visible_chars:]}"

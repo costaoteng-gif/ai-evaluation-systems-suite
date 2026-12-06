@@ -127,3 +127,53 @@ def test_data_quality_schema_identifier_and_fk_validation() -> None:
                 )
             ]
         )
+    with pytest.raises(ValidationError):
+        ColumnRule(name="bad_rx", dtype=ColumnType.STRING, regex="[unclosed")
+    with pytest.raises(ValidationError):
+        ColumnRule(name="bad_range", dtype=ColumnType.FLOAT, min_value=10.0, max_value=1.0)
+
+
+def test_data_quality_unique_column_penalty_bool_sqlite_and_empty_table() -> None:
+    ds = DataQualityDataset(
+        tables=[
+            TableSpec(
+                table_name="users",
+                primary_key=["id"],
+                columns=[
+                    ColumnRule(name="id", dtype=ColumnType.INTEGER, nullable=False),
+                    ColumnRule(name="email", dtype=ColumnType.EMAIL, unique=True, nullable=False),
+                    ColumnRule(name="active", dtype=ColumnType.BOOLEAN, nullable=False),
+                    ColumnRule(name="score", dtype=ColumnType.FLOAT, nullable=True),
+                ],
+                rows=[
+                    {"id": 1, "email": "a@example.com", "active": True, "score": 1.5},
+                    {"id": 2, "email": "A@EXAMPLE.COM", "active": False, "score": "inf"},
+                ],
+            ),
+            TableSpec(
+                table_name="empty_tbl",
+                columns=[ColumnRule(name="id", dtype=ColumnType.INTEGER)],
+                rows=[],
+            ),
+        ],
+        custom_sql_queries=[
+            SQLAuditQuery(
+                query_id="active_flag_is_int",
+                description="Boolean values load as integer 0/1 in SQLite.",
+                sql="SELECT id FROM users WHERE active NOT IN (0, 1)",
+            )
+        ],
+    )
+    rep = DataQualityEvaluator().evaluate(ds)
+    summaries = {s["table_name"]: s for s in rep.details["table_summaries"]}
+    # Single-column unique=True duplicate must reduce uniqueness_score below 1.0
+    assert summaries["users"]["uniqueness_score"] == 0.5
+    assert DefectMode.DUPLICATE_COMPOSITE_KEY.value in rep.failure_taxonomy_counts
+    # Non-finite string "inf" flagged as TYPE_ERROR
+    assert DefectMode.TYPE_ERROR.value in rep.failure_taxonomy_counts
+    # Boolean query passes with 0 violations
+    sql_by_id = {q["query_id"]: q for q in rep.details["sql_audit_log"]}
+    assert sql_by_id["active_flag_is_int"]["passed"] is True
+    # Empty table avoids division-by-zero
+    assert summaries["empty_tbl"]["dqi_score"] == 100.0
+

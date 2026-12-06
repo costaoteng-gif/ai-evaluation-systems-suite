@@ -141,3 +141,90 @@ def test_reports_are_byte_deterministic_and_exportable(
     loaded = json.loads((tmp_path / "suite_audit_report.json").read_text(encoding="utf-8"))
     assert loaded["modules_run"] == list(MODULE_ORDER)
     assert loaded["execution_mode"] == "offline_deterministic"
+
+    with pytest.raises(ValueError, match="Unsupported report format"):
+        write_report_files(rep_1, tmp_path, formats=("xml",))
+
+
+def test_core_sql_helpers_and_guards() -> None:
+    import sqlite3
+
+    from ai_eval_suite.core.sql import (
+        UnsafeSQLError,
+        execute_readonly_rows,
+        execute_readonly_scalar,
+        quote_sql_ident,
+    )
+
+    assert quote_sql_ident("orders_2026") == '"orders_2026"'
+    with pytest.raises(UnsafeSQLError):
+        quote_sql_ident("orders; DROP TABLE x")
+
+    conn = sqlite3.connect(":memory:")
+    try:
+        conn.execute("CREATE TABLE t (id INTEGER, val REAL)")
+        conn.executemany("INSERT INTO t VALUES (?, ?)", [(1, 10.5), (2, 19.5)])
+        rows = execute_readonly_rows(conn, "WITH cte AS (SELECT id, val FROM t) SELECT * FROM cte ORDER BY id")
+        assert len(rows) == 2 and rows[0]["val"] == 10.5
+        assert execute_readonly_scalar(conn, "SELECT SUM(val) FROM t;") == 30.0
+
+        for bad_sql in (
+            "",
+            "   ",
+            "SELECT 1; SELECT 2",
+            "DELETE FROM t",
+            "PRAGMA table_info(t)",
+            "ATTACH DATABASE ':memory:' AS aux",
+        ):
+            with pytest.raises(UnsafeSQLError):
+                execute_readonly_rows(conn, bad_sql)
+    finally:
+        conn.close()
+
+
+def test_core_base_text_and_markdown_edge_cases() -> None:
+    from pydantic import ValidationError
+
+    from ai_eval_suite.core.base import (
+        CheckResult,
+        CheckStatus,
+        Severity,
+        clamp_unit,
+        ensure_unique_ids,
+        ensure_weights_sum_to_one,
+        safe_mean,
+    )
+    from ai_eval_suite.core.reporting import _escape_md_cell, _fmt_value
+    from ai_eval_suite.core.text import MARKDOWN_TABLE_RE, count_bullet_lines, count_numbered_lines
+
+    assert redact_sensitive_snippet("secret-token-1234", visible_chars=0) == "*" * 17
+    assert redact_sensitive_snippet("secret-token-1234", visible_chars=-3) == "*" * 17
+
+    sample = "- one\n* two\n1. first\n2) second\n| a | b |\n| - | - |\n| 1 | 2 |"
+    assert count_bullet_lines(sample) == 2
+    assert count_numbered_lines(sample) == 2
+    assert MARKDOWN_TABLE_RE.search(sample) is not None
+
+    assert clamp_unit(-0.5) == 0.0
+    assert clamp_unit(1.5) == 1.0
+    assert safe_mean([]) == 0.0
+    assert safe_mean([], default=1.0) == 1.0
+
+    with pytest.raises(ValueError, match="Duplicate"):
+        ensure_unique_ids(["A", "B", "A"], label="item_id")
+    with pytest.raises(ValueError, match=r"sum to 1\.0"):
+        ensure_weights_sum_to_one([0.6, 0.6], label="weights")
+
+    with pytest.raises(ValidationError):
+        CheckResult(
+            check_id="C1",
+            item_id="I1",
+            status=CheckStatus.PASS,
+            score=float("nan"),
+            severity=Severity.INFO,
+            message="nan rejected",
+        )
+
+    assert _fmt_value(-0.0) == "0"
+    assert _escape_md_cell("a | b\nc") == r"a \| b c"
+
