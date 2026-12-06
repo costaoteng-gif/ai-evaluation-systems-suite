@@ -1,0 +1,258 @@
+{
+  "metadata": {
+    "synthetic_fixture": true,
+    "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+    "fixture_version": "1.0.0",
+    "seed": 42,
+    "description": "Synthetic RFP brief and 3 executive vendor proposals demonstrating ready_for_submission, minor_revisions, and do_not_submit rubric evaluations with gap and revision feedback."
+  },
+  "weights": {
+    "clarity": 0.25,
+    "completeness": 0.25,
+    "structure": 0.2,
+    "rfp_alignment": 0.3
+  },
+  "rfps": [
+    {
+      "rfp_id": "RFP-2026-EVAL-01",
+      "client_name": "Meridian Financial Services (Synthetic)",
+      "project_title": "Offline AI Evaluation & Data Quality Assurance Platform",
+      "budget_cap_usd": 240000.0,
+      "max_duration_weeks": 16,
+      "required_sections": [
+        "executive_summary",
+        "problem_understanding",
+        "methodology",
+        "deliverables",
+        "timeline",
+        "team_governance",
+        "risk_mitigation",
+        "pricing_budget",
+        "success_metrics"
+      ],
+      "min_section_words": 25,
+      "requirements": [
+        {
+          "req_id": "REQ-01",
+          "title": "Offline Deterministic Evaluation",
+          "description": "Evaluation suite must run offline with zero external API keys and reproducible JSON/Markdown reports.",
+          "priority": "must_have",
+          "required_keywords": [
+            "offline",
+            "reproducible",
+            "json",
+            "markdown"
+          ],
+          "expected_section": "methodology",
+          "requires_quantification": false
+        },
+        {
+          "req_id": "REQ-02",
+          "title": "RAG Groundedness & Red-Teaming",
+          "description": "Include automated RAG claim verification, citation auditing, and adversarial red-teaming.",
+          "priority": "must_have",
+          "required_keywords": [
+            "rag",
+            "citation",
+            "red-teaming",
+            "hallucination"
+          ],
+          "expected_section": "methodology",
+          "requires_quantification": false
+        },
+        {
+          "req_id": "REQ-03",
+          "title": "Security & Data Residency Controls",
+          "description": "Ensure PII redaction, role-based access control (RBAC), and SOC 2 aligned audit trails.",
+          "priority": "must_have",
+          "required_keywords": [
+            "pii",
+            "redaction",
+            "rbac",
+            "audit"
+          ],
+          "expected_section": "risk_mitigation",
+          "requires_quantification": false
+        },
+        {
+          "req_id": "REQ-04",
+          "title": "Quantified Performance & Quality SLAs",
+          "description": "Commit to measurable SLA targets for uptime, defect detection recall, and test pass coverage.",
+          "priority": "must_have",
+          "required_keywords": [
+            "sla",
+            "uptime",
+            "coverage"
+          ],
+          "expected_section": "success_metrics",
+          "requires_quantification": true
+        },
+        {
+          "req_id": "REQ-05",
+          "title": "Knowledge Transfer & Training",
+          "description": "Deliver runbooks and hands-on workshops for internal risk and engineering analysts.",
+          "priority": "should_have",
+          "required_keywords": [
+            "runbook",
+            "workshop",
+            "training"
+          ],
+          "expected_section": "deliverables",
+          "requires_quantification": false
+        },
+        {
+          "req_id": "REQ-06",
+          "title": "Optional CI/CD Webhook Dashboard",
+          "description": "Provide optional automated PR gate integration for continuous evaluation regression tracking.",
+          "priority": "nice_to_have",
+          "required_keywords": [
+            "ci/cd",
+            "regression"
+          ],
+          "expected_section": "deliverables",
+          "requires_quantification": false
+        }
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "proposal_id": "PROP-001",
+      "rfp_id": "RFP-2026-EVAL-01",
+      "title": "Deterministic AI Evaluation & Governance Platform Proposal",
+      "vendor_name": "Keystone Analytics Partners (Synthetic)",
+      "proposed_budget_usd": 218000.0,
+      "proposed_duration_weeks": 14,
+      "expected_readiness": "ready_for_submission",
+      "sections": [
+        {
+          "section_key": "executive_summary",
+          "heading": "1. Executive Summary",
+          "content": "Keystone Analytics Partners proposes a 14-week engagement valued at $218,000 ($22,000 under the $240,000 cap) to build Meridian's offline AI evaluation platform. The platform executes with zero external API keys, emits reproducible JSON and Markdown audit reports, reduces manual review effort by 45%, and sustains 99.9% CI runner availability."
+        },
+        {
+          "section_key": "problem_understanding",
+          "heading": "2. Problem Understanding",
+          "content": "Regulated financial teams face three recurring evaluation gaps across 12 internal model workflows: inconsistent human annotator calibration, undetected hallucination in RAG outputs, and untracked data quality defects entering reporting pipelines. Addressing these gaps inside an air-gapped boundary eliminates third-party data exposure while shortening release reviews from 10 days to 2 days."
+        },
+        {
+          "section_key": "methodology",
+          "heading": "3. Technical Methodology",
+          "content": "Our architecture implements a typed Python 3.11 package backed by SQLite in 3 phases:\n1. Core offline engine: deterministic scoring producing reproducible JSON and Markdown audit trails.\n2. RAG and safety suite: claim-level hallucination scoring, inline citation verification, and adversarial red-teaming with refusal calibration.\n3. Quantitative and SQL validation: AST-sandboxed formula checks and relational schema profiling."
+        },
+        {
+          "section_key": "deliverables",
+          "heading": "4. Deliverables & Knowledge Transfer",
+          "content": "- Typed Python package with CLI runner and 7 modular evaluation domains.\n- Synthetic calibration fixture pack covering 100+ edge-case scenarios.\n- CI/CD pull-request regression gates for automated release verification.\n- Operations runbook and 3 hands-on training workshops for 18 risk and engineering analysts."
+        },
+        {
+          "section_key": "timeline",
+          "heading": "5. Delivery Timeline (14 Weeks)",
+          "content": "| Phase | Weeks | Key Milestone | Exit Gate |\n| :--- | :--- | :--- | :--- |\n| Phase 1: Discovery & Schemas | Weeks 1-3 | Data contracts signed | 100% schema approval |\n| Phase 2: Core Modules & SQL | Weeks 4-9 | 7 modules complete | >=92% test coverage |\n| Phase 3: Red-Team & Pilot | Weeks 10-12 | Shadow audit on 3 teams | Zero P0 defects |\n| Phase 4: Handover & Training | Weeks 13-14 | Runbook & workshops | Client sign-off |"
+        },
+        {
+          "section_key": "team_governance",
+          "heading": "6. Team & Governance",
+          "content": "A dedicated 4-person squad delivers the engagement: 1 Principal Evaluation Architect (50%), 2 Senior Python/SQL Engineers (100%), and 1 AI Safety & QA Lead (75%). Weekly steering reviews track milestone burn-down, open risks, and change requests with a 24-hour escalation SLA for blocking dependencies."
+        },
+        {
+          "section_key": "risk_mitigation",
+          "heading": "7. Security, Controls & Risk Mitigation",
+          "content": "- Data privacy: Automatic PII redaction scrubs SSNs, card numbers, and tokens before audit storage.\n- Access control: Role-based access control (RBAC) restricts report exports and fixture updates.\n- Auditability: SOC 2 aligned immutable audit logs record timestamps, schema versions, and checksums.\n- Schedule risk: Two-week buffer before the 16-week deadline absorbs UAT feedback."
+        },
+        {
+          "section_key": "pricing_budget",
+          "heading": "8. Pricing & Milestone Budget",
+          "content": "| Milestone | Deliverable | Fee (USD) |\n| :--- | :--- | ---: |\n| M1 (Week 3) | Architecture & Pydantic schemas | $42,000 |\n| M2 (Week 9) | Full 7-module offline suite | $96,000 |\n| M3 (Week 12) | Security hardening & pilot report | $48,000 |\n| M4 (Week 14) | Runbook, CI/CD templates & training | $32,000 |\n| **Total Fixed Fee** | **All milestones inclusive** | **$218,000** |"
+        },
+        {
+          "section_key": "success_metrics",
+          "heading": "9. Success Metrics & SLA Commitments",
+          "content": "- Platform uptime SLA: 99.9% scheduled local evaluation runner availability.\n- Automated test coverage: minimum 92% line coverage across all 7 modules.\n- Hallucination detection recall: >=90% on benchmark calibration fixtures.\n- Inter-annotator reliability target: Krippendorff's alpha >=0.80 across gold sets."
+        }
+      ]
+    },
+    {
+      "proposal_id": "PROP-002",
+      "rfp_id": "RFP-2026-EVAL-01",
+      "title": "Meridian AI Evaluation Implementation Draft",
+      "vendor_name": "Harborview Systems (Synthetic)",
+      "proposed_budget_usd": 235000.0,
+      "proposed_duration_weeks": 16,
+      "expected_readiness": "minor_revisions",
+      "sections": [
+        {
+          "section_key": "executive_summary",
+          "heading": "Executive Summary",
+          "content": "Harborview Systems proposes a 16-week engagement for $235,000 to implement an offline AI evaluation suite for Meridian Financial Services. Our Python tooling generates reproducible JSON and Markdown audit reports without external API keys and reduces pre-release review overhead by 30%."
+        },
+        {
+          "section_key": "problem_understanding",
+          "heading": "Problem Understanding",
+          "content": "Meridian operates internal language model workflows requiring repeatable audit evidence. Current spreadsheet checklists miss subtle citation issues, inconsistent annotator ratings, and relational database anomalies prior to production deployment."
+        },
+        {
+          "section_key": "methodology",
+          "heading": "Methodology",
+          "content": "- Offline Python engine exporting reproducible JSON and Markdown reports.\n- Automated RAG claim verification auditing hallucination risk and inline citation accuracy.\n- Red-teaming rule packs testing prompt injection and sensitive information disclosure.\n- SQLite validation checks for quantitative math formulas and tabular data quality."
+        },
+        {
+          "section_key": "deliverables",
+          "heading": "Deliverables",
+          "content": "We will ship the Python evaluation package, bundled synthetic sample datasets, CLI command runner, unit test suite, and a short handover guide summarizing setup instructions and basic usage examples for internal engineering staff."
+        },
+        {
+          "section_key": "timeline",
+          "heading": "Timeline",
+          "content": "1. Weeks 1-4: Requirements alignment and schema modeling.\n2. Weeks 5-11: Build evaluation modules and sample fixtures.\n3. Weeks 12-14: Pilot testing and bug fixes across two teams.\n4. Weeks 15-16: Final acceptance documentation and handover."
+        },
+        {
+          "section_key": "team_governance",
+          "heading": "Team & Governance",
+          "content": "Three engineers and a part-time engagement manager will staff the workstream. Bi-weekly status meetings will review completed tickets, milestone timing, and risk register updates with Meridian stakeholders."
+        },
+        {
+          "section_key": "risk_mitigation",
+          "heading": "Security & Risk",
+          "content": "We enforce PII redaction, role-based access control (RBAC), and structured audit logs."
+        },
+        {
+          "section_key": "pricing_budget",
+          "heading": "Pricing",
+          "content": "Total fixed fee is $235,000 payable in 4 installments: $50,000 at kickoff, $75,000 at Week 8, $65,000 at Week 13, and $45,000 upon acceptance at Week 16. Travel expenses are billed separately only if pre-approved."
+        },
+        {
+          "section_key": "success_metrics",
+          "heading": "Success Metrics",
+          "content": "Target SLA metrics include 99.5% runner uptime, 85% automated unit test coverage, and deterministic reproducible output across repeated offline executions."
+        }
+      ]
+    },
+    {
+      "proposal_id": "PROP-003",
+      "rfp_id": "RFP-2026-EVAL-01",
+      "title": "Next-Gen AI Synergy Pitch (Incomplete Draft)",
+      "vendor_name": "BuzzStack Labs (Synthetic)",
+      "proposed_budget_usd": 310000.0,
+      "proposed_duration_weeks": 22,
+      "expected_readiness": "do_not_submit",
+      "sections": [
+        {
+          "section_key": "methodology",
+          "heading": "Our Revolutionary Approach",
+          "content": "BuzzStack delivers a world-class, best-in-class, cutting-edge, next-generation holistic approach that seamlessly creates synergy and disruptive innovation to move the needle with game-changing paradigm shift thought leadership for [CLIENT NAME]. Exact offline architecture details are TBD and will be scoped after signature."
+        },
+        {
+          "section_key": "pricing_budget",
+          "heading": "Investment Estimate",
+          "content": "Estimated budget is $310,000 over 22 weeks. Detailed line items are [INSERT PRICE] and TODO confirm third-party cloud API charges."
+        },
+        {
+          "section_key": "executive_summary",
+          "heading": "Summary Note",
+          "content": "We look forward to partnering with your team soon. Details TBD."
+        }
+      ]
+    }
+  ]
+}

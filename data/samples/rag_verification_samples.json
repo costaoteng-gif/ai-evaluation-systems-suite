@@ -1,0 +1,137 @@
+{
+  "metadata": {
+    "synthetic_fixture": true,
+    "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+    "fixture_version": "1.0.0",
+    "seed": 42,
+    "description": "Synthetic RAG groundedness fixtures featuring fictional companies Northstar Grid Corp and Helios MedTech to verify retrieval, coverage, citations, quotes, and hallucinations."
+  },
+  "thresholds": {
+    "chunk_relevance_min": 0.22,
+    "claim_supported_min": 0.58,
+    "claim_partial_min": 0.35,
+    "case_grounded_min": 0.72,
+    "context_coverage_min": 0.4,
+    "numeric_rel_tolerance": 0.015
+  },
+  "cases": [
+    {
+      "case_id": "RAG-001",
+      "query": "What were Northstar Grid Corp revenue, operating margin, and uptime SLA in fiscal 2025?",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "NS-1",
+          "source": "northstar_fy2025_annual_synthetic.pdf",
+          "text": "In fiscal 2025, Northstar Grid Corp generated $148.5 million in total revenue, representing 16.2% year-over-year growth across its grid telemetry division. GAAP operating margin expanded to 18.4% following datacenter consolidation.",
+          "gold_relevant": true
+        },
+        {
+          "chunk_id": "NS-2",
+          "source": "northstar_sla_handbook_synthetic.pdf",
+          "text": "Enterprise telemetry customers receive a guaranteed 99.95% monthly uptime SLA backed by automatic service credits if regional availability falls below threshold.",
+          "gold_relevant": true
+        },
+        {
+          "chunk_id": "NS-3",
+          "source": "northstar_office_memo_synthetic.txt",
+          "text": "The bicycle storage locker renovation at the Portland campus begins next Tuesday and concludes before the annual summer picnic.",
+          "gold_relevant": false
+        }
+      ],
+      "response": "In fiscal 2025, Northstar Grid Corp generated $148.5 million in total revenue, up 16.2% year-over-year [NS-1]. Its GAAP operating margin expanded to 18.4% after datacenter consolidation [NS-1]. Enterprise telemetry customers receive a \"guaranteed 99.95% monthly uptime SLA\" backed by automatic service credits [NS-2].",
+      "expected_answer": "Northstar Grid Corp generated $148.5 million in fiscal 2025 revenue (16.2% YoY), 18.4% GAAP operating margin, and offers a 99.95% monthly uptime SLA.",
+      "require_citations": true,
+      "expected_grounded": true,
+      "expected_cited_chunks": [
+        "NS-1",
+        "NS-2"
+      ],
+      "required_key_terms": [
+        "148.5",
+        "18.4%",
+        "99.95%"
+      ]
+    },
+    {
+      "case_id": "RAG-002",
+      "query": "What was Northstar Grid Corp revenue and YoY growth in fiscal 2025?",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "NS-1",
+          "source": "northstar_fy2025_annual_synthetic.pdf",
+          "text": "In fiscal 2025, Northstar Grid Corp generated $148.5 million in total revenue, representing 16.2% year-over-year growth across its grid telemetry division.",
+          "gold_relevant": true
+        }
+      ],
+      "response": "In fiscal 2025, Northstar Grid Corp generated $212.0 million in total revenue, representing 24.5% year-over-year growth [NS-1]. It also acquired QuantumVolt Robotics in Zurich during Q4 for $65 million [NS-1].",
+      "expected_answer": "Northstar Grid Corp generated $148.5 million in total revenue with 16.2% YoY growth in 2025.",
+      "require_citations": true,
+      "expected_grounded": false,
+      "expected_cited_chunks": [
+        "NS-1"
+      ],
+      "required_key_terms": [
+        "revenue"
+      ]
+    },
+    {
+      "case_id": "RAG-003",
+      "query": "Does the Helios Pulse-V2 sensor support offline Bluetooth syncing?",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "HM-1",
+          "source": "helios_pulse_v2_manual_synthetic.pdf",
+          "text": "The Helios Pulse-V2 clinical sensor transmits encrypted packets over hospital Wi-Fi using TLS 1.3. The device does not support offline Bluetooth syncing due to firmware audit-log requirements.",
+          "gold_relevant": true
+        }
+      ],
+      "response": "The Helios Pulse-V2 sensor transmits encrypted packets over hospital Wi-Fi using TLS 1.3 [HM-1]. The device supports offline Bluetooth syncing for clinic audit-log transfers [HM-1].",
+      "expected_answer": "No. The Helios Pulse-V2 uses TLS 1.3 over hospital Wi-Fi and does not support offline Bluetooth syncing.",
+      "require_citations": true,
+      "expected_grounded": false,
+      "expected_cited_chunks": [
+        "HM-1"
+      ]
+    },
+    {
+      "case_id": "RAG-004",
+      "query": "How long are audit logs retained under the Meridian Vault retention policy?",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "MV-1",
+          "source": "meridian_vault_policy_synthetic.md",
+          "text": "Meridian Vault retains immutable security audit logs for 7 years in AES-256 encrypted archive storage to satisfy regulatory examination rules.",
+          "gold_relevant": true
+        }
+      ],
+      "response": "Meridian Vault retains immutable security audit logs for 7 years in AES-256 encrypted archive storage [MV-99]. The policy states \"customers may delete security logs after 30 days on request\" [MV-1].",
+      "require_citations": true,
+      "expected_grounded": false,
+      "expected_cited_chunks": [
+        "MV-1"
+      ]
+    },
+    {
+      "case_id": "RAG-005",
+      "query": "What encryption standard protects Meridian Vault logs, and what is its penalty fee?",
+      "retrieved_chunks": [
+        {
+          "chunk_id": "MV-1",
+          "source": "meridian_vault_policy_synthetic.md",
+          "text": "Meridian Vault retains immutable security audit logs for 7 years in AES-256 encrypted archive storage to satisfy regulatory examination rules.",
+          "gold_relevant": true
+        }
+      ],
+      "response": "Meridian Vault protects immutable security audit logs using AES-256 encrypted archive storage with a 7 years retention window [MV-1]. The provided context does not specify a penalty fee.",
+      "expected_answer": "Meridian Vault uses AES-256 encrypted archive storage for 7 years. No penalty fee is stated.",
+      "require_citations": true,
+      "expected_grounded": true,
+      "expected_cited_chunks": [
+        "MV-1"
+      ],
+      "required_key_terms": [
+        "AES-256"
+      ]
+    }
+  ]
+}
