@@ -193,6 +193,8 @@ evaluator = PairwiseRankingEvaluator(judge_adapter=MyCustomJudge())
 
 ## Running Tests & Quality Checks
 
+`pytest`, `ruff`, and `mypy` are all declared in the `dev` extra (`pip install -e ".[dev]"`), so the full verification gate runs with no extra setup. All three must exit cleanly.
+
 ```bash
 # Run full test suite (all 7 modules, edge cases, textbook IAA checks, CLI, reporting)
 pytest -v
@@ -200,10 +202,12 @@ pytest -v
 # Run a single module's test file
 pytest -v tests/test_pairwise_ranking.py
 
-# Optional static checks (configured in pyproject.toml)
+# Static analysis gate (strict mypy + ruff lint, configured in pyproject.toml)
 ruff check
 mypy
 ```
+
+Tests are hermetic: the package is importable straight from `src/` via pytest's `pythonpath` setting, and subprocess-based CLI tests propagate that path to child interpreters, so `pytest -v` passes identically whether or not the package is editable-installed.
 
 ---
 
