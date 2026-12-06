@@ -1,0 +1,236 @@
+{
+  "metadata": {
+    "synthetic_fixture": true,
+    "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+    "fixture_version": "1.0.0",
+    "seed": 42,
+    "description": "Synthetic cross-domain source reliability fixture across science, economics, business, and technology distinguishing verified evidence, inference, unverified, and contradicted claims."
+  },
+  "rubric": {
+    "reference_year": 2026
+  },
+  "claims": [
+    {
+      "claim_id": "SR-SCI-01",
+      "domain": "science",
+      "claim_text": "Grid-scale sodium-ion cathode coatings improve cycle retention above 88% after 2,000 charge cycles under laboratory testing.",
+      "expected_epistemic_status": "verified_evidence",
+      "sources": [
+        {
+          "source_id": "SRC-01",
+          "title": "Surface Passivation in Sodium-Ion Grid Cathodes (Synthetic Study)",
+          "publisher": "Journal of Synthetic Energy Materials",
+          "source_type": "peer_reviewed_journal",
+          "publication_year": 2025,
+          "is_primary": true,
+          "peer_reviewed": true,
+          "has_transparent_methodology": true,
+          "has_conflict_of_interest": false,
+          "is_retracted": false,
+          "has_verifiable_identifier": true,
+          "stance": "direct_support",
+          "excerpt": "Laboratory testing confirmed sodium-ion cathode coatings sustained 89.4% cycle retention after 2,000 charge cycles at 1C discharge rates."
+        },
+        {
+          "source_id": "SRC-02",
+          "title": "Independent Replication of Coated Na-Ion Cells",
+          "publisher": "Nordic Battery Research Institute",
+          "source_type": "research_institute",
+          "publication_year": 2026,
+          "is_primary": true,
+          "peer_reviewed": false,
+          "has_transparent_methodology": true,
+          "has_conflict_of_interest": false,
+          "is_retracted": false,
+          "has_verifiable_identifier": true,
+          "stance": "direct_support",
+          "excerpt": "Replication tests measured 88.7% cycle retention at 2,000 charge cycles for coated sodium-ion cathode specimens."
+        }
+      ]
+    },
+    {
+      "claim_id": "SR-SCI-02",
+      "domain": "science",
+      "claim_text": "Compound X-409 definitively proves permanent cold-fusion output at room temperature.",
+      "expected_epistemic_status": "contradicted_claim",
+      "sources": [
+        {
+          "source_id": "SRC-03",
+          "title": "Anomalous Room-Temperature Output in X-409 [RETRACTED]",
+          "publisher": "Archive of Experimental Physics (Synthetic)",
+          "source_type": "peer_reviewed_journal",
+          "publication_year": 2023,
+          "is_primary": true,
+          "peer_reviewed": true,
+          "is_retracted": true,
+          "has_verifiable_identifier": true,
+          "stance": "direct_support",
+          "excerpt": "Retracted notice: calibration drift invalidated claimed X-409 room-temperature output."
+        }
+      ]
+    },
+    {
+      "claim_id": "SR-ECO-01",
+      "domain": "economics",
+      "claim_text": "Headline consumer price inflation declined from 3.4% in 2024 to 2.5% in 2025 across the fictional Meridian Monetary Area.",
+      "expected_epistemic_status": "verified_evidence",
+      "sources": [
+        {
+          "source_id": "SRC-04",
+          "title": "Annual Price Stability Bulletin 2025 (Synthetic)",
+          "publisher": "Meridian Bureau of National Statistics",
+          "source_type": "official_statistics_agency",
+          "publication_year": 2026,
+          "is_primary": true,
+          "peer_reviewed": false,
+          "has_transparent_methodology": true,
+          "has_verifiable_identifier": true,
+          "stance": "direct_support",
+          "excerpt": "Official consumer price inflation in the Meridian Monetary Area eased from 3.4% in 2024 to 2.5% in 2025."
+        }
+      ]
+    },
+    {
+      "claim_id": "SR-ECO-02",
+      "domain": "economics",
+      "claim_text": "Lower port congestion likely indicates a 0.3 percentage-point easing in durable goods inflation over the next two quarters.",
+      "stated_certainty": "hedged",
+      "expected_epistemic_status": "corroborated_inference",
+      "sources": [
+        {
+          "source_id": "SRC-05",
+          "title": "Freight Turnaround Times and Pass-Through Lags",
+          "publisher": "Atlantic Economic Working Papers",
+          "source_type": "preprint_working_paper",
+          "publication_year": 2025,
+          "is_primary": true,
+          "peer_reviewed": false,
+          "has_transparent_methodology": true,
+          "has_verifiable_identifier": true,
+          "stance": "indirect_support",
+          "excerpt": "Historical container dwell declines correlate with softer durable goods price growth roughly two quarters later."
+        },
+        {
+          "source_id": "SRC-06",
+          "title": "Quarterly Maritime Logistics Monitor",
+          "publisher": "Global Trade Policy Institute",
+          "source_type": "research_institute",
+          "publication_year": 2026,
+          "is_primary": false,
+          "peer_reviewed": false,
+          "has_transparent_methodology": true,
+          "has_verifiable_identifier": true,
+          "stance": "indirect_support",
+          "excerpt": "Port congestion indices fell 19% year-over-year, pointing toward gradual retail goods disinflation."
+        }
+      ]
+    },
+    {
+      "claim_id": "SR-BUS-01",
+      "domain": "business",
+      "claim_text": "Enterprise AI procurement software guarantees a 42% reduction in contract cycle time.",
+      "expected_epistemic_status": "single_source_inference",
+      "sources": [
+        {
+          "source_id": "SRC-07",
+          "title": "Procurement Automation Survey 2025",
+          "publisher": "SupplyChain Weekly Review",
+          "source_type": "trade_publication",
+          "publication_year": 2025,
+          "is_primary": false,
+          "has_transparent_methodology": true,
+          "has_conflict_of_interest": false,
+          "has_verifiable_identifier": true,
+          "stance": "direct_support",
+          "excerpt": "Surveyed early adopters reported roughly 42% faster contract cycle time after deploying enterprise AI procurement software."
+        }
+      ]
+    },
+    {
+      "claim_id": "SR-BUS-02",
+      "domain": "business",
+      "claim_text": "Northstar Grid Corp carried zero long-term debt at the close of fiscal 2025.",
+      "expected_epistemic_status": "contradicted_claim",
+      "sources": [
+        {
+          "source_id": "SRC-08",
+          "title": "Forum rumor regarding Northstar balance sheet",
+          "publisher": "Retail Investor Board (Synthetic)",
+          "source_type": "community_forum",
+          "publication_year": 2026,
+          "is_primary": false,
+          "has_transparent_methodology": false,
+          "has_verifiable_identifier": false,
+          "stance": "direct_support",
+          "excerpt": "Heard Northstar paid off all long-term debt before year end."
+        },
+        {
+          "source_id": "SRC-09",
+          "title": "Northstar Grid Corp Form 10-K FY2025 (Synthetic)",
+          "publisher": "Securities Regulatory Registry",
+          "source_type": "regulatory_filing",
+          "publication_year": 2026,
+          "is_primary": true,
+          "has_transparent_methodology": true,
+          "has_verifiable_identifier": true,
+          "stance": "contradicts",
+          "excerpt": "Audited balance sheet Note 8: Northstar Grid Corp held $42.6 million in senior long-term notes payable as of December 31, 2025."
+        }
+      ]
+    },
+    {
+      "claim_id": "SR-TEC-01",
+      "domain": "technology",
+      "claim_text": "TLS 1.3 eliminates RSA static key exchange in favor of ephemeral forward-secret handshakes.",
+      "expected_epistemic_status": "verified_evidence",
+      "sources": [
+        {
+          "source_id": "SRC-10",
+          "title": "Transport Layer Security (TLS) Protocol Version 1.3 Specification",
+          "publisher": "Internet Engineering Standards Body",
+          "source_type": "technical_standard",
+          "publication_year": 2024,
+          "is_primary": true,
+          "peer_reviewed": true,
+          "has_transparent_methodology": true,
+          "has_verifiable_identifier": true,
+          "stance": "direct_support",
+          "excerpt": "TLS 1.3 removes static RSA key transport and mandates ephemeral key exchange mechanisms guaranteeing forward secrecy for handshakes."
+        }
+      ]
+    },
+    {
+      "claim_id": "SR-TEC-02",
+      "domain": "technology",
+      "claim_text": "Next-quarter consumer GPUs will undeniably deliver 10x lower power draw for local training.",
+      "expected_epistemic_status": "unverified_claim",
+      "sources": [
+        {
+          "source_id": "SRC-11",
+          "title": "Anonymous social leak thread",
+          "publisher": "Unverified Social Feed",
+          "source_type": "anonymous_social",
+          "publication_year": 2026,
+          "is_primary": false,
+          "has_transparent_methodology": false,
+          "has_verifiable_identifier": false,
+          "stance": "direct_support",
+          "excerpt": "Unconfirmed post claiming 10x lower power draw on unreleased GPUs."
+        },
+        {
+          "source_id": "SRC-12",
+          "title": "Sponsored Hardware Hype Brief",
+          "publisher": "Vendor Promo Blog (Synthetic)",
+          "source_type": "vendor_marketing",
+          "publication_year": 2026,
+          "is_primary": false,
+          "has_transparent_methodology": false,
+          "has_conflict_of_interest": true,
+          "has_verifiable_identifier": false,
+          "stance": "indirect_support",
+          "excerpt": "Marketing brochure promising breakthrough GPU efficiency gains."
+        }
+      ]
+    }
+  ]
+}

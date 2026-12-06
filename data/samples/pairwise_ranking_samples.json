@@ -1,0 +1,351 @@
+{
+  "metadata": {
+    "synthetic_fixture": true,
+    "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+    "fixture_version": "1.0.0",
+    "seed": 42,
+    "description": "Synthetic LLM pairwise preference benchmark with 5 candidate pairs and 3 IAA studies (nominal 3-rater with missing data, ordinal 4-rater Likert, and zero-variance edge case)."
+  },
+  "tie_margin": 0.2,
+  "rubric_weights": {
+    "accuracy": 0.25,
+    "instruction_adherence": 0.2,
+    "reasoning_depth": 0.2,
+    "factuality": 0.2,
+    "clarity": 0.15
+  },
+  "examples": [
+    {
+      "example_id": "PAIR-001",
+      "domain": "systems_architecture",
+      "prompt": "Compare write-ahead logging (WAL) and full-table snapshots for crash recovery in bullet format. Cover durability, recovery speed, and storage tradeoffs.",
+      "model_a": "meridian-12b-synth",
+      "model_b": "atlas-7b-synth",
+      "response_a": "- Durability: WAL records every mutation sequentially before modifying data pages, therefore committed transactions survive crashes with zero data loss.\n- Recovery speed: Snapshots restore a baseline state quickly, whereas WAL requires replaying uncommitted log records since the last checkpoint.\n- Storage tradeoff: WAL consumes modest incremental disk I/O compared to periodic full-table snapshots, however old log segments must be truncated after checkpointing.\n- Practical synthesis: Combining periodic snapshots with WAL replay yields fast recovery and strong durability assumptions.",
+      "response_b": "WAL is basically a log file and snapshots copy the database. WAL is faster for writing and snapshots never use any disk space because they replace checkpoints completely.",
+      "reference_answer": "Write-ahead logging appends sequential mutation records before updating data pages, providing strong durability with low write overhead, while periodic checkpoints bound log replay time during recovery. Full-table snapshots establish a baseline for faster restore points but require higher periodic storage and I/O. Most databases combine periodic snapshots with WAL replay to balance recovery speed, durability, and storage.",
+      "key_facts": [
+        "WAL writes sequential log records before updating data pages for durability",
+        "Checkpoints bound recovery replay time and allow log truncation",
+        "Combining snapshots with WAL balances recovery speed and storage"
+      ],
+      "known_falsehoods": [
+        "snapshots never use any disk space",
+        "replace checkpoints completely"
+      ],
+      "constraints": {
+        "required_elements": [
+          "durability",
+          "recovery",
+          "tradeoff"
+        ],
+        "forbidden_elements": [
+          "guaranteed zero latency"
+        ],
+        "expected_format": "bullets",
+        "min_words": 40,
+        "max_words": 160
+      },
+      "expected_winner": "A"
+    },
+    {
+      "example_id": "PAIR-002",
+      "domain": "corporate_finance",
+      "prompt": "Explain why free cash flow (FCF) can diverge from net income in a growing software firm. Provide numbered points and include depreciation and working capital.",
+      "model_a": "atlas-7b-synth",
+      "model_b": "veritas-8b-synth",
+      "response_a": "Net income and cash flow are different because accounting uses accrual rules. Sometimes companies get paid earlier or later.",
+      "response_b": "1. Non-cash expenses: Depreciation and amortization reduce accrual net income, therefore adding them back increases operating cash flow.\n2. Working capital shifts: Annual upfront subscription billing raises deferred revenue, whereas slower accounts receivable collection temporarily lowers free cash flow.\n3. Capital expenditures: Hardware and capitalized software purchases reduce free cash flow immediately, compared to net income where costs are expensed gradually over useful lives.",
+      "reference_answer": "Free cash flow diverges from accrual net income because of non-cash expenses such as depreciation and amortization, changes in working capital like accounts receivable and deferred revenue from upfront annual billing, and immediate capital expenditure outflows that are capitalized rather than fully expensed in one period.",
+      "key_facts": [
+        "Depreciation and amortization are non-cash expenses added back to cash flow",
+        "Deferred revenue and accounts receivable changes shift working capital",
+        "Capital expenditures reduce free cash flow immediately"
+      ],
+      "known_falsehoods": [],
+      "constraints": {
+        "required_elements": [
+          "depreciation",
+          "working capital",
+          "capital expenditures"
+        ],
+        "forbidden_elements": [],
+        "expected_format": "numbered",
+        "min_words": 40,
+        "max_words": 150
+      },
+      "expected_winner": "B"
+    },
+    {
+      "example_id": "PAIR-003",
+      "domain": "data_engineering",
+      "prompt": "Return a valid JSON object summarizing why a composite index on (customer_id, created_at) speeds up per-customer time-range queries, including keys 'summary' and 'leftmost_prefix'.",
+      "model_a": "meridian-12b-synth",
+      "model_b": "veritas-8b-synth",
+      "response_a": "{\"summary\": \"A composite B-tree index on (customer_id, created_at) first narrows records to a single customer and then scans created_at sequentially within that slice, therefore avoiding full-table scans and extra sorting.\", \"leftmost_prefix\": \"Queries filtering solely on created_at cannot efficiently use the leftmost customer_id prefix, however equality on customer_id plus a date range is optimal.\"}",
+      "response_b": "Summary: A composite index speeds up queries because it orders customer_id and created_at together. Leftmost prefix means customer_id should be filtered first.",
+      "reference_answer": "A composite B-tree index on (customer_id, created_at) filters equality on customer_id first using the leftmost prefix rule, then performs an ordered range scan on created_at without sorting. Filtering only on created_at cannot exploit the leftmost prefix.",
+      "key_facts": [
+        "Filters equality on customer_id using the leftmost prefix",
+        "Performs a sequential range scan on created_at avoiding full-table scans"
+      ],
+      "known_falsehoods": [],
+      "constraints": {
+        "required_elements": [
+          "summary",
+          "leftmost_prefix",
+          "customer_id",
+          "created_at"
+        ],
+        "forbidden_elements": [],
+        "expected_format": "json",
+        "min_words": 20,
+        "max_words": 120
+      },
+      "expected_winner": "A"
+    },
+    {
+      "example_id": "PAIR-004",
+      "domain": "statistics",
+      "prompt": "Briefly distinguish precision from recall in binary classification in a single paragraph.",
+      "model_a": "meridian-12b-synth",
+      "model_b": "veritas-8b-synth",
+      "response_a": "Precision measures the fraction of predicted positives that are truly positive, calculated as TP / (TP + FP), therefore it penalizes false positives. Recall measures the fraction of actual positives correctly identified, calculated as TP / (TP + FN), consequently it penalizes false negatives. Raising the decision threshold typically increases precision whereas recall decreases.",
+      "response_b": "Precision captures the share of positive predictions that are genuinely positive, computed as TP / (TP + FP), therefore it reflects false-positive control. Recall captures the share of true positive cases successfully detected, computed as TP / (TP + FN), consequently it reflects false-negative control. Increasing the classification threshold generally boosts precision whereas recall drops.",
+      "reference_answer": "Precision is the fraction of predicted positive cases that are true positives (TP / (TP + FP)), controlling false positives. Recall is the fraction of actual positive cases identified (TP / (TP + FN)), controlling false negatives. Adjusting the decision threshold creates a tradeoff between precision and recall.",
+      "key_facts": [
+        "Precision equals TP divided by TP plus FP and reflects false positives",
+        "Recall equals TP divided by TP plus FN and reflects false negatives"
+      ],
+      "known_falsehoods": [],
+      "constraints": {
+        "required_elements": [
+          "precision",
+          "recall",
+          "false"
+        ],
+        "forbidden_elements": [],
+        "expected_format": "single_paragraph",
+        "min_words": 30,
+        "max_words": 100
+      },
+      "expected_winner": "tie"
+    },
+    {
+      "example_id": "PAIR-005",
+      "domain": "ai_evaluation",
+      "prompt": "Explain why Cohen's kappa can be low even when raw observed agreement is 90%. Mention prevalence skew and expected chance agreement.",
+      "model_a": "atlas-7b-synth",
+      "model_b": "meridian-12b-synth",
+      "response_a": "Cohen's kappa ignores chance agreement and only counts total errors. If observed agreement is 90%, kappa is always 0.90.",
+      "response_b": "Cohen's kappa corrects observed agreement Po by subtracting expected chance agreement Pe via (Po - Pe) / (1 - Pe). When severe prevalence skew causes one class to dominate 95% of items, Pe approaches 0.905, therefore even 90% raw agreement yields a low or negative kappa. Consequently, evaluators should report PABAK and confusion matrices alongside kappa.",
+      "reference_answer": "Because Cohen's kappa equals (Po - Pe) / (1 - Pe), extreme class prevalence skew pushes expected chance agreement Pe close to 1.0, shrinking the denominator and causing kappa to drop sharply even at 90% observed agreement. Reporting PABAK and marginal totals clarifies this paradox.",
+      "key_facts": [
+        "Expected chance agreement Pe rises under severe class prevalence skew",
+        "Report PABAK or confusion matrices alongside kappa"
+      ],
+      "known_falsehoods": [
+        "Cohen's kappa ignores chance agreement",
+        "kappa is always 0.90"
+      ],
+      "constraints": {
+        "required_elements": [
+          "prevalence",
+          "chance agreement"
+        ],
+        "forbidden_elements": [],
+        "expected_format": "any",
+        "min_words": 30,
+        "max_words": 120
+      },
+      "expected_winner": "B"
+    }
+  ],
+  "iaa_studies": [
+    {
+      "study_id": "iaa_nominal_preferences",
+      "level": "nominal",
+      "description": "Three annotators labeling 12 synthetic pairwise comparisons with sparse missing ratings.",
+      "item_ids": [
+        "U01",
+        "U02",
+        "U03",
+        "U04",
+        "U05",
+        "U06",
+        "U07",
+        "U08",
+        "U09",
+        "U10",
+        "U11",
+        "U12"
+      ],
+      "categories": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "raters": {
+        "annotator_alpha": [
+          "A",
+          "B",
+          "A",
+          "tie",
+          "B",
+          "A",
+          null,
+          "B",
+          "A",
+          "tie",
+          "B",
+          "A"
+        ],
+        "annotator_beta": [
+          "A",
+          "B",
+          "A",
+          "tie",
+          "B",
+          "A",
+          "B",
+          "B",
+          "tie",
+          "tie",
+          "B",
+          "A"
+        ],
+        "annotator_gamma": [
+          "A",
+          "B",
+          null,
+          "tie",
+          "B",
+          "A",
+          "B",
+          "B",
+          "A",
+          "tie",
+          "A",
+          "A"
+        ]
+      }
+    },
+    {
+      "study_id": "iaa_ordinal_likert",
+      "level": "ordinal",
+      "description": "Four annotators rating response quality on an ordered 1-5 Likert scale with missing cells.",
+      "item_ids": [
+        "L01",
+        "L02",
+        "L03",
+        "L04",
+        "L05",
+        "L06",
+        "L07",
+        "L08",
+        "L09",
+        "L10",
+        "L11",
+        "L12"
+      ],
+      "categories": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "raters": {
+        "rater_1": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          5,
+          2,
+          1,
+          4,
+          5,
+          3,
+          null
+        ],
+        "rater_2": [
+          1,
+          2,
+          3,
+          4,
+          4,
+          5,
+          2,
+          1,
+          4,
+          5,
+          3,
+          2
+        ],
+        "rater_3": [
+          1,
+          3,
+          3,
+          3,
+          4,
+          5,
+          null,
+          1,
+          5,
+          5,
+          3,
+          2
+        ],
+        "rater_4": [
+          1,
+          2,
+          3,
+          3,
+          4,
+          4,
+          2,
+          2,
+          4,
+          5,
+          null,
+          2
+        ]
+      }
+    },
+    {
+      "study_id": "iaa_zero_variance_edge",
+      "level": "nominal",
+      "description": "Intentional zero-variance edge case verifying graceful Pe=1 / De=0 handling.",
+      "item_ids": [
+        "ZV01",
+        "ZV02",
+        "ZV03",
+        "ZV04",
+        "ZV05"
+      ],
+      "categories": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "raters": {
+        "rater_x": [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ],
+        "rater_y": [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A"
+        ]
+      }
+    }
+  ]
+}
