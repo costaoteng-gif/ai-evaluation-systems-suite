@@ -10,7 +10,10 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [
-    { name = "AI Evaluation Systems Suite Contributors" }
+    { name = "costaoteng-gif", email = "costaoteng@gmail.com" }
+]
+maintainers = [
+    { name = "costaoteng-gif", email = "costaoteng@gmail.com" }
 ]
 keywords = [
     "ai-evaluation",
