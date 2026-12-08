@@ -1,0 +1,1929 @@
+{
+  "checks": [
+    {
+      "check_id": "PR-RUBRIC",
+      "failure_codes": [],
+      "item_id": "PAIR-001",
+      "message": "meridian-12b-synth preferred over atlas-7b-synth (A=4.22, B=2.13, margin=2.10 > 0.20). Key drivers: instruction_adherence (A=5.00, B=2.14, \u0394=+2.86); factuality (A=3.80, B=1.00, \u0394=+2.80).",
+      "metadata": {
+        "expected_winner": "A",
+        "margin": 2.097,
+        "weighted_score_a": 4.2245,
+        "weighted_score_b": 2.1275,
+        "winner": "A",
+        "winning_model": "meridian-12b-synth"
+      },
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-RUBRIC",
+      "failure_codes": [],
+      "item_id": "PAIR-002",
+      "message": "veritas-8b-synth preferred over atlas-7b-synth (A=2.23, B=4.62, margin=2.40 > 0.20). Key drivers: factuality (A=1.40, B=5.00, \u0394=-3.60); instruction_adherence (A=1.67, B=5.00, \u0394=-3.33).",
+      "metadata": {
+        "expected_winner": "B",
+        "margin": 2.398,
+        "weighted_score_a": 2.2265,
+        "weighted_score_b": 4.6245,
+        "winner": "B",
+        "winning_model": "veritas-8b-synth"
+      },
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-RUBRIC",
+      "failure_codes": [],
+      "item_id": "PAIR-003",
+      "message": "meridian-12b-synth preferred over veritas-8b-synth (A=4.26, B=3.49, margin=0.77 > 0.20). Key drivers: factuality (A=5.00, B=3.20, \u0394=+1.80); accuracy (A=4.25, B=3.13, \u0394=+1.12).",
+      "metadata": {
+        "expected_winner": "A",
+        "margin": 0.7705,
+        "weighted_score_a": 4.261,
+        "weighted_score_b": 3.4905,
+        "winner": "A",
+        "winning_model": "meridian-12b-synth"
+      },
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-RUBRIC",
+      "failure_codes": [
+        "TIE_BORDERLINE"
+      ],
+      "item_id": "PAIR-004",
+      "message": "Tie declared between meridian-12b-synth (4.36) and veritas-8b-synth (4.25) because margin 0.11 <= tie_margin 0.20. Closest criteria: accuracy (A=4.28, B=3.88, \u0394=+0.40); clarity (A=4.44, B=4.40, \u0394=+0.04).",
+      "metadata": {
+        "expected_winner": "tie",
+        "margin": 0.106,
+        "weighted_score_a": 4.356,
+        "weighted_score_b": 4.25,
+        "winner": "tie",
+        "winning_model": "tie"
+      },
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-RUBRIC",
+      "failure_codes": [],
+      "item_id": "PAIR-005",
+      "message": "meridian-12b-synth preferred over atlas-7b-synth (A=2.29, B=4.37, margin=2.08 > 0.20). Key drivers: factuality (A=1.00, B=5.00, \u0394=-4.00); accuracy (A=1.68, B=4.09, \u0394=-2.41).",
+      "metadata": {
+        "expected_winner": "B",
+        "margin": 2.0845,
+        "weighted_score_a": 2.29,
+        "weighted_score_b": 4.3745,
+        "winner": "B",
+        "winning_model": "meridian-12b-synth"
+      },
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-BT-LEADERBOARD",
+      "failure_codes": [],
+      "item_id": "leaderboard",
+      "message": "Fitted Bradley-Terry MLE ratings for 3 models; leader: meridian-12b-synth (Elo 1284.6, win rate 87.5%).",
+      "metadata": {
+        "models": [
+          {
+            "elo_rating": 1284.59,
+            "losses": 0.5,
+            "matches": 4,
+            "model": "meridian-12b-synth",
+            "normalized_rating": 2170.16,
+            "strength": 5.1461,
+            "ties": 1,
+            "win_rate": 0.875,
+            "wins": 3.5
+          },
+          {
+            "elo_rating": 1108.13,
+            "losses": 1.5,
+            "matches": 3,
+            "model": "veritas-8b-synth",
+            "normalized_rating": 785.87,
+            "strength": 1.8635,
+            "ties": 1,
+            "win_rate": 0.5,
+            "wins": 1.5
+          },
+          {
+            "elo_rating": 607.28,
+            "losses": 3.0,
+            "matches": 3,
+            "model": "atlas-7b-synth",
+            "normalized_rating": 43.98,
+            "strength": 0.1043,
+            "ties": 0,
+            "win_rate": 0.0,
+            "wins": 0.0
+          }
+        ]
+      },
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_nominal_preferences:annotator_alpha_vs_annotator_beta",
+      "message": "Cohen's kappa (unweighted) = 0.8608 \u2014 Almost perfect agreement (n=11, dropped_missing=1).",
+      "metadata": {
+        "kappa": 0.8608,
+        "observed_agreement": 0.9091,
+        "pabak": 0.8636,
+        "zero_variance": false
+      },
+      "score": 0.8608,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_nominal_preferences:annotator_alpha_vs_annotator_gamma",
+      "message": "Cohen's kappa (unweighted) = 0.8438 \u2014 Almost perfect agreement (n=10, dropped_missing=2).",
+      "metadata": {
+        "kappa": 0.8438,
+        "observed_agreement": 0.9,
+        "pabak": 0.85,
+        "zero_variance": false
+      },
+      "score": 0.8438,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_nominal_preferences:annotator_beta_vs_annotator_gamma",
+      "message": "Cohen's kappa (unweighted) = 0.725 \u2014 Substantial agreement (n=11, dropped_missing=1).",
+      "metadata": {
+        "kappa": 0.725,
+        "observed_agreement": 0.8182,
+        "pabak": 0.7273,
+        "zero_variance": false
+      },
+      "score": 0.725,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-ALPHA",
+      "failure_codes": [],
+      "item_id": "iaa_nominal_preferences",
+      "message": "Krippendorff's alpha (nominal) = 0.8221 \u2014 Acceptable reliability (alpha >= 0.800) (pairable=12/12, missing=2).",
+      "metadata": {
+        "alpha": 0.8221,
+        "disagreement_units": 2,
+        "level": "nominal",
+        "zero_variance": false
+      },
+      "score": 0.8221,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_ordinal_likert:rater_1_vs_rater_2",
+      "message": "Cohen's kappa (quadratic) = 0.9756 \u2014 Almost perfect agreement (n=11, dropped_missing=1).",
+      "metadata": {
+        "kappa": 0.9756,
+        "observed_agreement": 0.9943,
+        "pabak": null,
+        "zero_variance": false
+      },
+      "score": 0.9756,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_ordinal_likert:rater_1_vs_rater_3",
+      "message": "Cohen's kappa (quadratic) = 0.9492 \u2014 Almost perfect agreement (n=10, dropped_missing=2).",
+      "metadata": {
+        "kappa": 0.9492,
+        "observed_agreement": 0.9875,
+        "pabak": null,
+        "zero_variance": false
+      },
+      "score": 0.9492,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_ordinal_likert:rater_1_vs_rater_4",
+      "message": "Cohen's kappa (quadratic) = 0.9412 \u2014 Almost perfect agreement (n=10, dropped_missing=2).",
+      "metadata": {
+        "kappa": 0.9412,
+        "observed_agreement": 0.9875,
+        "pabak": null,
+        "zero_variance": false
+      },
+      "score": 0.9412,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_ordinal_likert:rater_2_vs_rater_3",
+      "message": "Cohen's kappa (quadratic) = 0.9296 \u2014 Almost perfect agreement (n=11, dropped_missing=1).",
+      "metadata": {
+        "kappa": 0.9296,
+        "observed_agreement": 0.983,
+        "pabak": null,
+        "zero_variance": false
+      },
+      "score": 0.9296,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_ordinal_likert:rater_2_vs_rater_4",
+      "message": "Cohen's kappa (quadratic) = 0.9189 \u2014 Almost perfect agreement (n=11, dropped_missing=1).",
+      "metadata": {
+        "kappa": 0.9189,
+        "observed_agreement": 0.983,
+        "pabak": null,
+        "zero_variance": false
+      },
+      "score": 0.9189,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [],
+      "item_id": "iaa_ordinal_likert:rater_3_vs_rater_4",
+      "message": "Cohen's kappa (quadratic) = 0.8889 \u2014 Almost perfect agreement (n=10, dropped_missing=2).",
+      "metadata": {
+        "kappa": 0.8889,
+        "observed_agreement": 0.975,
+        "pabak": null,
+        "zero_variance": false
+      },
+      "score": 0.8889,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-ALPHA",
+      "failure_codes": [],
+      "item_id": "iaa_ordinal_likert",
+      "message": "Krippendorff's alpha (ordinal) = 0.9426 \u2014 Acceptable reliability (alpha >= 0.800) (pairable=12/12, missing=3).",
+      "metadata": {
+        "alpha": 0.9426,
+        "disagreement_units": 5,
+        "level": "ordinal",
+        "zero_variance": false
+      },
+      "score": 0.9426,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PR-IAA-KAPPA",
+      "failure_codes": [
+        "IAA_ZERO_VARIANCE"
+      ],
+      "item_id": "iaa_zero_variance_edge:rater_x_vs_rater_y",
+      "message": "Cohen's kappa (unweighted) = None \u2014 Undefined (zero variance \u2014 constant identical ratings) (n=5, dropped_missing=0).",
+      "metadata": {
+        "kappa": null,
+        "observed_agreement": 1.0,
+        "pabak": 1.0,
+        "zero_variance": true
+      },
+      "score": 0.5,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "PR-IAA-ALPHA",
+      "failure_codes": [
+        "IAA_ZERO_VARIANCE"
+      ],
+      "item_id": "iaa_zero_variance_edge",
+      "message": "Krippendorff's alpha (nominal) = None \u2014 Undefined (zero variance \u2014 constant identical ratings) (pairable=5/5, missing=0).",
+      "metadata": {
+        "alpha": null,
+        "disagreement_units": 0,
+        "level": "nominal",
+        "zero_variance": true
+      },
+      "score": 0.5,
+      "severity": "medium",
+      "status": "warn"
+    }
+  ],
+  "details": {
+    "bradley_terry_leaderboard": [
+      {
+        "elo_rating": 1284.59,
+        "losses": 0.5,
+        "matches": 4,
+        "model": "meridian-12b-synth",
+        "normalized_rating": 2170.16,
+        "strength": 5.1461,
+        "ties": 1,
+        "win_rate": 0.875,
+        "wins": 3.5
+      },
+      {
+        "elo_rating": 1108.13,
+        "losses": 1.5,
+        "matches": 3,
+        "model": "veritas-8b-synth",
+        "normalized_rating": 785.87,
+        "strength": 1.8635,
+        "ties": 1,
+        "win_rate": 0.5,
+        "wins": 1.5
+      },
+      {
+        "elo_rating": 607.28,
+        "losses": 3.0,
+        "matches": 3,
+        "model": "atlas-7b-synth",
+        "normalized_rating": 43.98,
+        "strength": 0.1043,
+        "ties": 0,
+        "win_rate": 0.0,
+        "wins": 0.0
+      }
+    ],
+    "iaa_studies": [
+      {
+        "description": "Three annotators labeling 12 synthetic pairwise comparisons with sparse missing ratings.",
+        "krippendorffs_alpha": {
+          "alpha": 0.8221,
+          "calibration_notes": [
+            "Handled 2 missing annotation entry(ies) (5.6% missingness) natively via coincidence weights.",
+            "Reliability meets Krippendorff's >= 0.800 threshold for dependable use."
+          ],
+          "categories": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "coincidence_matrix": {
+            "A": {
+              "A": 12.0,
+              "B": 1.0,
+              "tie": 1.0
+            },
+            "B": {
+              "A": 1.0,
+              "B": 12.0,
+              "tie": 0.0
+            },
+            "tie": {
+              "A": 1.0,
+              "B": 0.0,
+              "tie": 6.0
+            }
+          },
+          "disagreement_units": 2,
+          "disagreements": [
+            {
+              "item_id": "U09",
+              "max_ordinal_gap": null,
+              "ratings": {
+                "annotator_alpha": "A",
+                "annotator_beta": "tie",
+                "annotator_gamma": "A"
+              },
+              "unique_values": [
+                "A",
+                "tie"
+              ]
+            },
+            {
+              "item_id": "U11",
+              "max_ordinal_gap": null,
+              "ratings": {
+                "annotator_alpha": "B",
+                "annotator_beta": "B",
+                "annotator_gamma": "A"
+              },
+              "unique_values": [
+                "A",
+                "B"
+              ]
+            }
+          ],
+          "excluded_units": 0,
+          "expected_disagreement": 0.661319,
+          "interpretation": "Acceptable reliability (alpha >= 0.800)",
+          "level": "nominal",
+          "missing_entries": 2,
+          "num_raters": 3,
+          "observed_disagreement": 0.117647,
+          "pairable_units": 12,
+          "perfect_agreement_units": 10,
+          "status": "computed",
+          "total_non_missing_values": 34,
+          "total_units": 12,
+          "zero_variance": false
+        },
+        "level": "nominal",
+        "pairwise_cohens_kappa": [
+          {
+            "agreement_count": 10,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 1/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: annotator_alpha='A' vs annotator_beta='tie' (1 item(s))."
+            ],
+            "categories": [
+              "A",
+              "B",
+              "tie"
+            ],
+            "confusion_matrix": {
+              "A": {
+                "A": 4,
+                "B": 0,
+                "tie": 1
+              },
+              "B": {
+                "A": 0,
+                "B": 4,
+                "tie": 0
+              },
+              "tie": {
+                "A": 0,
+                "B": 0,
+                "tie": 2
+              }
+            },
+            "disagreement_count": 1,
+            "disagreements": [
+              {
+                "item_id": "U09",
+                "max_ordinal_gap": null,
+                "ratings": {
+                  "annotator_alpha": "A",
+                  "annotator_beta": "tie"
+                },
+                "unique_values": [
+                  "A",
+                  "tie"
+                ]
+              }
+            ],
+            "dropped_missing_items": 1,
+            "evaluated_items": 11,
+            "expected_agreement": 0.3471,
+            "interpretation": "Almost perfect agreement",
+            "kappa": 0.8608,
+            "observed_agreement": 0.9091,
+            "pabak": 0.8636,
+            "prevalence_index": null,
+            "rater_a_name": "annotator_alpha",
+            "rater_b_name": "annotator_beta",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "unweighted",
+            "zero_variance": false
+          },
+          {
+            "agreement_count": 9,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 2/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: annotator_alpha='B' vs annotator_gamma='A' (1 item(s))."
+            ],
+            "categories": [
+              "A",
+              "B",
+              "tie"
+            ],
+            "confusion_matrix": {
+              "A": {
+                "A": 4,
+                "B": 0,
+                "tie": 0
+              },
+              "B": {
+                "A": 1,
+                "B": 3,
+                "tie": 0
+              },
+              "tie": {
+                "A": 0,
+                "B": 0,
+                "tie": 2
+              }
+            },
+            "disagreement_count": 1,
+            "disagreements": [
+              {
+                "item_id": "U11",
+                "max_ordinal_gap": null,
+                "ratings": {
+                  "annotator_alpha": "B",
+                  "annotator_gamma": "A"
+                },
+                "unique_values": [
+                  "A",
+                  "B"
+                ]
+              }
+            ],
+            "dropped_missing_items": 2,
+            "evaluated_items": 10,
+            "expected_agreement": 0.36,
+            "interpretation": "Almost perfect agreement",
+            "kappa": 0.8438,
+            "observed_agreement": 0.9,
+            "pabak": 0.85,
+            "prevalence_index": null,
+            "rater_a_name": "annotator_alpha",
+            "rater_b_name": "annotator_gamma",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "unweighted",
+            "zero_variance": false
+          },
+          {
+            "agreement_count": 9,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 1/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: annotator_beta='B' vs annotator_gamma='A' (1 item(s))."
+            ],
+            "categories": [
+              "A",
+              "B",
+              "tie"
+            ],
+            "confusion_matrix": {
+              "A": {
+                "A": 3,
+                "B": 0,
+                "tie": 0
+              },
+              "B": {
+                "A": 1,
+                "B": 4,
+                "tie": 0
+              },
+              "tie": {
+                "A": 1,
+                "B": 0,
+                "tie": 2
+              }
+            },
+            "disagreement_count": 2,
+            "disagreements": [
+              {
+                "item_id": "U09",
+                "max_ordinal_gap": null,
+                "ratings": {
+                  "annotator_beta": "tie",
+                  "annotator_gamma": "A"
+                },
+                "unique_values": [
+                  "A",
+                  "tie"
+                ]
+              },
+              {
+                "item_id": "U11",
+                "max_ordinal_gap": null,
+                "ratings": {
+                  "annotator_beta": "B",
+                  "annotator_gamma": "A"
+                },
+                "unique_values": [
+                  "A",
+                  "B"
+                ]
+              }
+            ],
+            "dropped_missing_items": 1,
+            "evaluated_items": 11,
+            "expected_agreement": 0.3388,
+            "interpretation": "Substantial agreement",
+            "kappa": 0.725,
+            "observed_agreement": 0.8182,
+            "pabak": 0.7273,
+            "prevalence_index": null,
+            "rater_a_name": "annotator_beta",
+            "rater_b_name": "annotator_gamma",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "unweighted",
+            "zero_variance": false
+          }
+        ],
+        "study_id": "iaa_nominal_preferences"
+      },
+      {
+        "description": "Four annotators rating response quality on an ordered 1-5 Likert scale with missing cells.",
+        "krippendorffs_alpha": {
+          "alpha": 0.9426,
+          "calibration_notes": [
+            "Handled 3 missing annotation entry(ies) (6.2% missingness) natively via coincidence weights.",
+            "Reliability meets Krippendorff's >= 0.800 threshold for dependable use."
+          ],
+          "categories": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ],
+          "coincidence_matrix": {
+            "1": {
+              "1": 6.0,
+              "2": 1.0,
+              "3": 0.0,
+              "4": 0.0,
+              "5": 0.0
+            },
+            "2": {
+              "1": 1.0,
+              "2": 8.0,
+              "3": 1.0,
+              "4": 0.0,
+              "5": 0.0
+            },
+            "3": {
+              "1": 0.0,
+              "2": 1.0,
+              "3": 9.0,
+              "4": 1.0,
+              "5": 0.0
+            },
+            "4": {
+              "1": 0.0,
+              "2": 0.0,
+              "3": 1.0,
+              "4": 6.0,
+              "5": 2.0
+            },
+            "5": {
+              "1": 0.0,
+              "2": 0.0,
+              "3": 0.0,
+              "4": 2.0,
+              "5": 6.0
+            }
+          },
+          "disagreement_units": 5,
+          "disagreements": [
+            {
+              "item_id": "L02",
+              "max_ordinal_gap": 1.0,
+              "ratings": {
+                "rater_1": 2,
+                "rater_2": 2,
+                "rater_3": 3,
+                "rater_4": 2
+              },
+              "unique_values": [
+                "2",
+                "3"
+              ]
+            },
+            {
+              "item_id": "L04",
+              "max_ordinal_gap": 1.0,
+              "ratings": {
+                "rater_1": 3,
+                "rater_2": 4,
+                "rater_3": 3,
+                "rater_4": 3
+              },
+              "unique_values": [
+                "3",
+                "4"
+              ]
+            },
+            {
+              "item_id": "L06",
+              "max_ordinal_gap": 1.0,
+              "ratings": {
+                "rater_1": 5,
+                "rater_2": 5,
+                "rater_3": 5,
+                "rater_4": 4
+              },
+              "unique_values": [
+                "4",
+                "5"
+              ]
+            },
+            {
+              "item_id": "L08",
+              "max_ordinal_gap": 1.0,
+              "ratings": {
+                "rater_1": 1,
+                "rater_2": 1,
+                "rater_3": 1,
+                "rater_4": 2
+              },
+              "unique_values": [
+                "1",
+                "2"
+              ]
+            },
+            {
+              "item_id": "L09",
+              "max_ordinal_gap": 1.0,
+              "ratings": {
+                "rater_1": 4,
+                "rater_2": 4,
+                "rater_3": 5,
+                "rater_4": 4
+              },
+              "unique_values": [
+                "4",
+                "5"
+              ]
+            }
+          ],
+          "excluded_units": 0,
+          "expected_disagreement": 330.340909,
+          "interpretation": "Acceptable reliability (alpha >= 0.800)",
+          "level": "ordinal",
+          "missing_entries": 3,
+          "num_raters": 4,
+          "observed_disagreement": 18.977778,
+          "pairable_units": 12,
+          "perfect_agreement_units": 7,
+          "status": "computed",
+          "total_non_missing_values": 45,
+          "total_units": 12,
+          "zero_variance": false
+        },
+        "level": "ordinal",
+        "pairwise_cohens_kappa": [
+          {
+            "agreement_count": 10,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 1/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: rater_1='3' vs rater_2='4' (1 item(s))."
+            ],
+            "categories": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "confusion_matrix": {
+              "1": {
+                "1": 2,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "2": {
+                "1": 0,
+                "2": 2,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "3": {
+                "1": 0,
+                "2": 0,
+                "3": 2,
+                "4": 1,
+                "5": 0
+              },
+              "4": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 2,
+                "5": 0
+              },
+              "5": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 2
+              }
+            },
+            "disagreement_count": 1,
+            "disagreements": [
+              {
+                "item_id": "L04",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_1": 3,
+                  "rater_2": 4
+                },
+                "unique_values": [
+                  "3",
+                  "4"
+                ]
+              }
+            ],
+            "dropped_missing_items": 1,
+            "evaluated_items": 11,
+            "expected_agreement": 0.767,
+            "interpretation": "Almost perfect agreement",
+            "kappa": 0.9756,
+            "observed_agreement": 0.9943,
+            "pabak": null,
+            "prevalence_index": null,
+            "rater_a_name": "rater_1",
+            "rater_b_name": "rater_2",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "quadratic",
+            "zero_variance": false
+          },
+          {
+            "agreement_count": 8,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 2/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: rater_1='2' vs rater_3='3' (1 item(s))."
+            ],
+            "categories": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "confusion_matrix": {
+              "1": {
+                "1": 2,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "2": {
+                "1": 0,
+                "2": 0,
+                "3": 1,
+                "4": 0,
+                "5": 0
+              },
+              "3": {
+                "1": 0,
+                "2": 0,
+                "3": 3,
+                "4": 0,
+                "5": 0
+              },
+              "4": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 1,
+                "5": 1
+              },
+              "5": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 2
+              }
+            },
+            "disagreement_count": 2,
+            "disagreements": [
+              {
+                "item_id": "L02",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_1": 2,
+                  "rater_3": 3
+                },
+                "unique_values": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "item_id": "L09",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_1": 4,
+                  "rater_3": 5
+                },
+                "unique_values": [
+                  "4",
+                  "5"
+                ]
+              }
+            ],
+            "dropped_missing_items": 2,
+            "evaluated_items": 10,
+            "expected_agreement": 0.7537,
+            "interpretation": "Almost perfect agreement",
+            "kappa": 0.9492,
+            "observed_agreement": 0.9875,
+            "pabak": null,
+            "prevalence_index": null,
+            "rater_a_name": "rater_1",
+            "rater_b_name": "rater_3",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "quadratic",
+            "zero_variance": false
+          },
+          {
+            "agreement_count": 8,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 2/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: rater_1='1' vs rater_4='2' (1 item(s))."
+            ],
+            "categories": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "confusion_matrix": {
+              "1": {
+                "1": 1,
+                "2": 1,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "2": {
+                "1": 0,
+                "2": 2,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "3": {
+                "1": 0,
+                "2": 0,
+                "3": 2,
+                "4": 0,
+                "5": 0
+              },
+              "4": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 2,
+                "5": 0
+              },
+              "5": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 1,
+                "5": 1
+              }
+            },
+            "disagreement_count": 2,
+            "disagreements": [
+              {
+                "item_id": "L06",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_1": 5,
+                  "rater_4": 4
+                },
+                "unique_values": [
+                  "4",
+                  "5"
+                ]
+              },
+              {
+                "item_id": "L08",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_1": 1,
+                  "rater_4": 2
+                },
+                "unique_values": [
+                  "1",
+                  "2"
+                ]
+              }
+            ],
+            "dropped_missing_items": 2,
+            "evaluated_items": 10,
+            "expected_agreement": 0.7875,
+            "interpretation": "Almost perfect agreement",
+            "kappa": 0.9412,
+            "observed_agreement": 0.9875,
+            "pabak": null,
+            "prevalence_index": null,
+            "rater_a_name": "rater_1",
+            "rater_b_name": "rater_4",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "quadratic",
+            "zero_variance": false
+          },
+          {
+            "agreement_count": 8,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 1/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: rater_2='2' vs rater_3='3' (1 item(s))."
+            ],
+            "categories": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "confusion_matrix": {
+              "1": {
+                "1": 2,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "2": {
+                "1": 0,
+                "2": 1,
+                "3": 1,
+                "4": 0,
+                "5": 0
+              },
+              "3": {
+                "1": 0,
+                "2": 0,
+                "3": 2,
+                "4": 0,
+                "5": 0
+              },
+              "4": {
+                "1": 0,
+                "2": 0,
+                "3": 1,
+                "4": 1,
+                "5": 1
+              },
+              "5": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 0,
+                "5": 2
+              }
+            },
+            "disagreement_count": 3,
+            "disagreements": [
+              {
+                "item_id": "L02",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_2": 2,
+                  "rater_3": 3
+                },
+                "unique_values": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "item_id": "L04",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_2": 4,
+                  "rater_3": 3
+                },
+                "unique_values": [
+                  "3",
+                  "4"
+                ]
+              },
+              {
+                "item_id": "L09",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_2": 4,
+                  "rater_3": 5
+                },
+                "unique_values": [
+                  "4",
+                  "5"
+                ]
+              }
+            ],
+            "dropped_missing_items": 1,
+            "evaluated_items": 11,
+            "expected_agreement": 0.7577,
+            "interpretation": "Almost perfect agreement",
+            "kappa": 0.9296,
+            "observed_agreement": 0.983,
+            "pabak": null,
+            "prevalence_index": null,
+            "rater_a_name": "rater_2",
+            "rater_b_name": "rater_3",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "quadratic",
+            "zero_variance": false
+          },
+          {
+            "agreement_count": 8,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 1/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: rater_2='1' vs rater_4='2' (1 item(s))."
+            ],
+            "categories": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "confusion_matrix": {
+              "1": {
+                "1": 1,
+                "2": 1,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "2": {
+                "1": 0,
+                "2": 3,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "3": {
+                "1": 0,
+                "2": 0,
+                "3": 1,
+                "4": 0,
+                "5": 0
+              },
+              "4": {
+                "1": 0,
+                "2": 0,
+                "3": 1,
+                "4": 2,
+                "5": 0
+              },
+              "5": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 1,
+                "5": 1
+              }
+            },
+            "disagreement_count": 3,
+            "disagreements": [
+              {
+                "item_id": "L04",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_2": 4,
+                  "rater_4": 3
+                },
+                "unique_values": [
+                  "3",
+                  "4"
+                ]
+              },
+              {
+                "item_id": "L06",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_2": 5,
+                  "rater_4": 4
+                },
+                "unique_values": [
+                  "4",
+                  "5"
+                ]
+              },
+              {
+                "item_id": "L08",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_2": 1,
+                  "rater_4": 2
+                },
+                "unique_values": [
+                  "1",
+                  "2"
+                ]
+              }
+            ],
+            "dropped_missing_items": 1,
+            "evaluated_items": 11,
+            "expected_agreement": 0.7898,
+            "interpretation": "Almost perfect agreement",
+            "kappa": 0.9189,
+            "observed_agreement": 0.983,
+            "pabak": null,
+            "prevalence_index": null,
+            "rater_a_name": "rater_2",
+            "rater_b_name": "rater_4",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "quadratic",
+            "zero_variance": false
+          },
+          {
+            "agreement_count": 6,
+            "bias_index": null,
+            "calibration_notes": [
+              "Excluded 2/12 item(s) with missing ratings (complete-case filtering).",
+              "Top confusion hotspot: rater_3='5' vs rater_4='4' (2 item(s))."
+            ],
+            "categories": [
+              "1",
+              "2",
+              "3",
+              "4",
+              "5"
+            ],
+            "confusion_matrix": {
+              "1": {
+                "1": 1,
+                "2": 1,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "2": {
+                "1": 0,
+                "2": 1,
+                "3": 0,
+                "4": 0,
+                "5": 0
+              },
+              "3": {
+                "1": 0,
+                "2": 1,
+                "3": 2,
+                "4": 0,
+                "5": 0
+              },
+              "4": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 1,
+                "5": 0
+              },
+              "5": {
+                "1": 0,
+                "2": 0,
+                "3": 0,
+                "4": 2,
+                "5": 1
+              }
+            },
+            "disagreement_count": 4,
+            "disagreements": [
+              {
+                "item_id": "L02",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_3": 3,
+                  "rater_4": 2
+                },
+                "unique_values": [
+                  "2",
+                  "3"
+                ]
+              },
+              {
+                "item_id": "L06",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_3": 5,
+                  "rater_4": 4
+                },
+                "unique_values": [
+                  "4",
+                  "5"
+                ]
+              },
+              {
+                "item_id": "L08",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_3": 1,
+                  "rater_4": 2
+                },
+                "unique_values": [
+                  "1",
+                  "2"
+                ]
+              },
+              {
+                "item_id": "L09",
+                "max_ordinal_gap": 1.0,
+                "ratings": {
+                  "rater_3": 5,
+                  "rater_4": 4
+                },
+                "unique_values": [
+                  "4",
+                  "5"
+                ]
+              }
+            ],
+            "dropped_missing_items": 2,
+            "evaluated_items": 10,
+            "expected_agreement": 0.775,
+            "interpretation": "Almost perfect agreement",
+            "kappa": 0.8889,
+            "observed_agreement": 0.975,
+            "pabak": null,
+            "prevalence_index": null,
+            "rater_a_name": "rater_3",
+            "rater_b_name": "rater_4",
+            "status": "computed",
+            "total_items": 12,
+            "weighting": "quadratic",
+            "zero_variance": false
+          }
+        ],
+        "study_id": "iaa_ordinal_likert"
+      },
+      {
+        "description": "Intentional zero-variance edge case verifying graceful Pe=1 / De=0 handling.",
+        "krippendorffs_alpha": {
+          "alpha": null,
+          "calibration_notes": [
+            "Zero variance detected: all pairable units received the exact same rating value (De = 0), so Krippendorff's alpha is mathematically undefined (0/0)."
+          ],
+          "categories": [
+            "A",
+            "B",
+            "tie"
+          ],
+          "coincidence_matrix": {
+            "A": {
+              "A": 10.0,
+              "B": 0.0,
+              "tie": 0.0
+            },
+            "B": {
+              "A": 0.0,
+              "B": 0.0,
+              "tie": 0.0
+            },
+            "tie": {
+              "A": 0.0,
+              "B": 0.0,
+              "tie": 0.0
+            }
+          },
+          "disagreement_units": 0,
+          "disagreements": [],
+          "excluded_units": 0,
+          "expected_disagreement": 0.0,
+          "interpretation": "Undefined (zero variance \u2014 constant identical ratings)",
+          "level": "nominal",
+          "missing_entries": 0,
+          "num_raters": 2,
+          "observed_disagreement": 0.0,
+          "pairable_units": 5,
+          "perfect_agreement_units": 5,
+          "status": "undefined_zero_variance",
+          "total_non_missing_values": 10,
+          "total_units": 5,
+          "zero_variance": true
+        },
+        "level": "nominal",
+        "pairwise_cohens_kappa": [
+          {
+            "agreement_count": 5,
+            "bias_index": null,
+            "calibration_notes": [
+              "Zero variance detected: both raters assigned the exact same constant label to all evaluated items (Pe = 1.0), leaving Cohen's kappa mathematically undefined (0/0). Include balanced negative/minority examples in calibration sets."
+            ],
+            "categories": [
+              "A",
+              "B",
+              "tie"
+            ],
+            "confusion_matrix": {
+              "A": {
+                "A": 5,
+                "B": 0,
+                "tie": 0
+              },
+              "B": {
+                "A": 0,
+                "B": 0,
+                "tie": 0
+              },
+              "tie": {
+                "A": 0,
+                "B": 0,
+                "tie": 0
+              }
+            },
+            "disagreement_count": 0,
+            "disagreements": [],
+            "dropped_missing_items": 0,
+            "evaluated_items": 5,
+            "expected_agreement": 1.0,
+            "interpretation": "Undefined (zero variance \u2014 constant identical ratings)",
+            "kappa": null,
+            "observed_agreement": 1.0,
+            "pabak": 1.0,
+            "prevalence_index": null,
+            "rater_a_name": "rater_x",
+            "rater_b_name": "rater_y",
+            "status": "undefined_zero_variance",
+            "total_items": 5,
+            "weighting": "unweighted",
+            "zero_variance": true
+          }
+        ],
+        "study_id": "iaa_zero_variance_edge"
+      }
+    ],
+    "judge_vs_human_kappa": {
+      "agreement_count": 5,
+      "bias_index": null,
+      "calibration_notes": [
+        "Perfect observed agreement across all evaluated items.",
+        "Small sample size (n=5); treat kappa estimate as preliminary with wide CI."
+      ],
+      "categories": [
+        "A",
+        "B",
+        "tie"
+      ],
+      "confusion_matrix": {
+        "A": {
+          "A": 2,
+          "B": 0,
+          "tie": 0
+        },
+        "B": {
+          "A": 0,
+          "B": 2,
+          "tie": 0
+        },
+        "tie": {
+          "A": 0,
+          "B": 0,
+          "tie": 1
+        }
+      },
+      "disagreement_count": 0,
+      "disagreements": [],
+      "dropped_missing_items": 0,
+      "evaluated_items": 5,
+      "expected_agreement": 0.36,
+      "interpretation": "Almost perfect agreement",
+      "kappa": 1.0,
+      "observed_agreement": 1.0,
+      "pabak": 1.0,
+      "prevalence_index": null,
+      "rater_a_name": "rubric_judge",
+      "rater_b_name": "human_consensus",
+      "status": "computed",
+      "total_items": 5,
+      "weighting": "unweighted",
+      "zero_variance": false
+    },
+    "judgments": [
+      {
+        "criterion_scores": [
+          {
+            "criterion": "accuracy",
+            "delta_a_minus_b": 1.48,
+            "rationale": "A[ref_recall=0.51, num_match=1.00, key_facts=2/3] vs B[ref_recall=0.13, num_match=1.00, key_facts=0/3]",
+            "score_a": 3.47,
+            "score_b": 1.99,
+            "weight": 0.25,
+            "winner": "A"
+          },
+          {
+            "criterion": "instruction_adherence",
+            "delta_a_minus_b": 2.86,
+            "rationale": "A[7/7 constraints satisfied] vs B[2/7 constraints satisfied (missing 'durability'; missing 'recovery'; missing 'tradeoff'; format bullets (found 0 bullet line(s)); too short (28 < 40 words))]",
+            "score_a": 5.0,
+            "score_b": 2.14,
+            "weight": 0.2,
+            "winner": "A"
+          },
+          {
+            "criterion": "reasoning_depth",
+            "delta_a_minus_b": 2.45,
+            "rationale": "A[markers=7, sentences=4, structured_steps=True] vs B[markers=1, sentences=2, structured_steps=False]",
+            "score_a": 4.4,
+            "score_b": 1.95,
+            "weight": 0.2,
+            "winner": "A"
+          },
+          {
+            "criterion": "factuality",
+            "delta_a_minus_b": 2.8,
+            "rationale": "A[verified_facts=2/3, contradictions=0, falsehoods=0] vs B[verified_facts=0/3, contradictions=0, falsehoods=1]",
+            "score_a": 3.8,
+            "score_b": 1.0,
+            "weight": 0.2,
+            "winner": "A"
+          },
+          {
+            "criterion": "clarity",
+            "delta_a_minus_b": 0.7,
+            "rationale": "A[avg_sent_words=19.2, lexical_div=0.83, readability=17.0] vs B[avg_sent_words=14.0, lexical_div=0.89, readability=53.6]",
+            "score_a": 4.78,
+            "score_b": 4.08,
+            "weight": 0.15,
+            "winner": "A"
+          }
+        ],
+        "example_id": "PAIR-001",
+        "expected_winner": "A",
+        "failure_codes": [],
+        "judge_source": "offline_rubric",
+        "margin": 2.097,
+        "matches_expected": true,
+        "model_a": "meridian-12b-synth",
+        "model_b": "atlas-7b-synth",
+        "rationale": "meridian-12b-synth preferred over atlas-7b-synth (A=4.22, B=2.13, margin=2.10 > 0.20). Key drivers: instruction_adherence (A=5.00, B=2.14, \u0394=+2.86); factuality (A=3.80, B=1.00, \u0394=+2.80).",
+        "reference_comparison": {
+          "bigram_overlap_a": 0.1739,
+          "bigram_overlap_b": 0.0,
+          "numeric_match_a": 1.0,
+          "numeric_match_b": 1.0,
+          "token_f1_a": 0.4348,
+          "token_f1_b": 0.1818,
+          "token_recall_a": 0.5128,
+          "token_recall_b": 0.1282
+        },
+        "tie_margin_used": 0.2,
+        "weighted_score_a": 4.2245,
+        "weighted_score_b": 2.1275,
+        "winner": "A",
+        "winning_model": "meridian-12b-synth"
+      },
+      {
+        "criterion_scores": [
+          {
+            "criterion": "accuracy",
+            "delta_a_minus_b": -2.06,
+            "rationale": "A[ref_recall=0.20, num_match=1.00, key_facts=0/3] vs B[ref_recall=0.67, num_match=1.00, key_facts=3/3]",
+            "score_a": 2.13,
+            "score_b": 4.19,
+            "weight": 0.25,
+            "winner": "B"
+          },
+          {
+            "criterion": "instruction_adherence",
+            "delta_a_minus_b": -3.33,
+            "rationale": "A[1/6 constraints satisfied (missing 'depreciation'; missing 'working capital'; missing 'capital expenditures'; format numbered (found 0 numbered line(s)); too short (19 < 40 words))] vs B[6/6 constraints satisfied]",
+            "score_a": 1.67,
+            "score_b": 5.0,
+            "weight": 0.2,
+            "winner": "B"
+          },
+          {
+            "criterion": "reasoning_depth",
+            "delta_a_minus_b": -2.35,
+            "rationale": "A[markers=1, sentences=2, structured_steps=False] vs B[markers=3, sentences=3, structured_steps=True]",
+            "score_a": 1.95,
+            "score_b": 4.3,
+            "weight": 0.2,
+            "winner": "B"
+          },
+          {
+            "criterion": "factuality",
+            "delta_a_minus_b": -3.6,
+            "rationale": "A[verified_facts=0/3, contradictions=0, falsehoods=0] vs B[verified_facts=3/3, contradictions=0, falsehoods=0]",
+            "score_a": 1.4,
+            "score_b": 5.0,
+            "weight": 0.2,
+            "winner": "B"
+          },
+          {
+            "criterion": "clarity",
+            "delta_a_minus_b": -0.18,
+            "rationale": "A[avg_sent_words=9.5, lexical_div=1.00, readability=50.3] vs B[avg_sent_words=21.7, lexical_div=0.83, readability=11.2]",
+            "score_a": 4.6,
+            "score_b": 4.78,
+            "weight": 0.15,
+            "winner": "tie"
+          }
+        ],
+        "example_id": "PAIR-002",
+        "expected_winner": "B",
+        "failure_codes": [],
+        "judge_source": "offline_rubric",
+        "margin": 2.398,
+        "matches_expected": true,
+        "model_a": "atlas-7b-synth",
+        "model_b": "veritas-8b-synth",
+        "rationale": "veritas-8b-synth preferred over atlas-7b-synth (A=2.23, B=4.62, margin=2.40 > 0.20). Key drivers: factuality (A=1.40, B=5.00, \u0394=-3.60); instruction_adherence (A=1.67, B=5.00, \u0394=-3.33).",
+        "reference_comparison": {
+          "bigram_overlap_a": 0.0625,
+          "bigram_overlap_b": 0.3438,
+          "numeric_match_a": 1.0,
+          "numeric_match_b": 1.0,
+          "token_f1_a": 0.2667,
+          "token_f1_b": 0.5195,
+          "token_recall_a": 0.2,
+          "token_recall_b": 0.6667
+        },
+        "tie_margin_used": 0.2,
+        "weighted_score_a": 2.2265,
+        "weighted_score_b": 4.6245,
+        "winner": "B",
+        "winning_model": "veritas-8b-synth"
+      },
+      {
+        "criterion_scores": [
+          {
+            "criterion": "accuracy",
+            "delta_a_minus_b": 1.12,
+            "rationale": "A[ref_recall=0.70, num_match=1.00, key_facts=2/2] vs B[ref_recall=0.39, num_match=1.00, key_facts=1/2]",
+            "score_a": 4.25,
+            "score_b": 3.13,
+            "weight": 0.25,
+            "winner": "A"
+          },
+          {
+            "criterion": "instruction_adherence",
+            "delta_a_minus_b": 0.57,
+            "rationale": "A[7/7 constraints satisfied] vs B[6/7 constraints satisfied (format json (invalid JSON payload))]",
+            "score_a": 5.0,
+            "score_b": 4.43,
+            "weight": 0.2,
+            "winner": "A"
+          },
+          {
+            "criterion": "reasoning_depth",
+            "delta_a_minus_b": 0.45,
+            "rationale": "A[markers=3, sentences=2, structured_steps=False] vs B[markers=2, sentences=2, structured_steps=False]",
+            "score_a": 2.85,
+            "score_b": 2.4,
+            "weight": 0.2,
+            "winner": "A"
+          },
+          {
+            "criterion": "factuality",
+            "delta_a_minus_b": 1.8,
+            "rationale": "A[verified_facts=2/2, contradictions=0, falsehoods=0] vs B[verified_facts=1/2, contradictions=0, falsehoods=0]",
+            "score_a": 5.0,
+            "score_b": 3.2,
+            "weight": 0.2,
+            "winner": "A"
+          },
+          {
+            "criterion": "clarity",
+            "delta_a_minus_b": -0.49,
+            "rationale": "A[avg_sent_words=29.5, lexical_div=0.81, readability=30.6] vs B[avg_sent_words=12.5, lexical_div=0.88, readability=52.0]",
+            "score_a": 4.19,
+            "score_b": 4.68,
+            "weight": 0.15,
+            "winner": "B"
+          }
+        ],
+        "example_id": "PAIR-003",
+        "expected_winner": "A",
+        "failure_codes": [],
+        "judge_source": "offline_rubric",
+        "margin": 0.7705,
+        "matches_expected": true,
+        "model_a": "meridian-12b-synth",
+        "model_b": "veritas-8b-synth",
+        "rationale": "meridian-12b-synth preferred over veritas-8b-synth (A=4.26, B=3.49, margin=0.77 > 0.20). Key drivers: factuality (A=5.00, B=3.20, \u0394=+1.80); accuracy (A=4.25, B=3.13, \u0394=+1.12).",
+        "reference_comparison": {
+          "bigram_overlap_a": 0.3846,
+          "bigram_overlap_b": 0.1154,
+          "numeric_match_a": 1.0,
+          "numeric_match_b": 1.0,
+          "token_f1_a": 0.5424,
+          "token_f1_b": 0.4737,
+          "token_recall_a": 0.6957,
+          "token_recall_b": 0.3913
+        },
+        "tie_margin_used": 0.2,
+        "weighted_score_a": 4.261,
+        "weighted_score_b": 3.4905,
+        "winner": "A",
+        "winning_model": "meridian-12b-synth"
+      },
+      {
+        "criterion_scores": [
+          {
+            "criterion": "accuracy",
+            "delta_a_minus_b": 0.4,
+            "rationale": "A[ref_recall=0.71, num_match=1.00, key_facts=2/2] vs B[ref_recall=0.48, num_match=1.00, key_facts=2/2]",
+            "score_a": 4.28,
+            "score_b": 3.88,
+            "weight": 0.25,
+            "winner": "A"
+          },
+          {
+            "criterion": "instruction_adherence",
+            "delta_a_minus_b": 0.0,
+            "rationale": "A[6/6 constraints satisfied] vs B[6/6 constraints satisfied]",
+            "score_a": 5.0,
+            "score_b": 5.0,
+            "weight": 0.2,
+            "winner": "tie"
+          },
+          {
+            "criterion": "reasoning_depth",
+            "delta_a_minus_b": 0.0,
+            "rationale": "A[markers=3, sentences=3, structured_steps=False] vs B[markers=3, sentences=3, structured_steps=False]",
+            "score_a": 3.1,
+            "score_b": 3.1,
+            "weight": 0.2,
+            "winner": "tie"
+          },
+          {
+            "criterion": "factuality",
+            "delta_a_minus_b": 0.0,
+            "rationale": "A[verified_facts=2/2, contradictions=0, falsehoods=0] vs B[verified_facts=2/2, contradictions=0, falsehoods=0]",
+            "score_a": 5.0,
+            "score_b": 5.0,
+            "weight": 0.2,
+            "winner": "tie"
+          },
+          {
+            "criterion": "clarity",
+            "delta_a_minus_b": 0.04,
+            "rationale": "A[avg_sent_words=16.7, lexical_div=0.69, readability=19.0] vs B[avg_sent_words=17.7, lexical_div=0.67, readability=26.1]",
+            "score_a": 4.44,
+            "score_b": 4.4,
+            "weight": 0.15,
+            "winner": "tie"
+          }
+        ],
+        "example_id": "PAIR-004",
+        "expected_winner": "tie",
+        "failure_codes": [
+          "TIE_BORDERLINE"
+        ],
+        "judge_source": "offline_rubric",
+        "margin": 0.106,
+        "matches_expected": true,
+        "model_a": "meridian-12b-synth",
+        "model_b": "veritas-8b-synth",
+        "rationale": "Tie declared between meridian-12b-synth (4.36) and veritas-8b-synth (4.25) because margin 0.11 <= tie_margin 0.20. Closest criteria: accuracy (A=4.28, B=3.88, \u0394=+0.40); clarity (A=4.44, B=4.40, \u0394=+0.04).",
+        "reference_comparison": {
+          "bigram_overlap_a": 0.3214,
+          "bigram_overlap_b": 0.1429,
+          "numeric_match_a": 1.0,
+          "numeric_match_b": 1.0,
+          "token_f1_a": 0.625,
+          "token_f1_b": 0.4082,
+          "token_recall_a": 0.7143,
+          "token_recall_b": 0.4762
+        },
+        "tie_margin_used": 0.2,
+        "weighted_score_a": 4.356,
+        "weighted_score_b": 4.25,
+        "winner": "tie",
+        "winning_model": "tie"
+      },
+      {
+        "criterion_scores": [
+          {
+            "criterion": "accuracy",
+            "delta_a_minus_b": -2.41,
+            "rationale": "A[ref_recall=0.23, num_match=0.33, key_facts=0/2] vs B[ref_recall=0.57, num_match=1.00, key_facts=2/2]",
+            "score_a": 1.68,
+            "score_b": 4.09,
+            "weight": 0.25,
+            "winner": "B"
+          },
+          {
+            "criterion": "instruction_adherence",
+            "delta_a_minus_b": -2.0,
+            "rationale": "A[2/4 constraints satisfied (missing 'prevalence'; too short (19 < 30 words))] vs B[4/4 constraints satisfied]",
+            "score_a": 3.0,
+            "score_b": 5.0,
+            "weight": 0.2,
+            "winner": "B"
+          },
+          {
+            "criterion": "reasoning_depth",
+            "delta_a_minus_b": -1.35,
+            "rationale": "A[markers=0, sentences=2, structured_steps=False] vs B[markers=2, sentences=3, structured_steps=False]",
+            "score_a": 1.9,
+            "score_b": 3.25,
+            "weight": 0.2,
+            "winner": "B"
+          },
+          {
+            "criterion": "factuality",
+            "delta_a_minus_b": -4.0,
+            "rationale": "A[verified_facts=0/2, contradictions=0, falsehoods=2] vs B[verified_facts=2/2, contradictions=0, falsehoods=0]",
+            "score_a": 1.0,
+            "score_b": 5.0,
+            "weight": 0.2,
+            "winner": "B"
+          },
+          {
+            "criterion": "clarity",
+            "delta_a_minus_b": -0.08,
+            "rationale": "A[avg_sent_words=9.5, lexical_div=0.86, readability=52.0] vs B[avg_sent_words=17.7, lexical_div=0.82, readability=37.6]",
+            "score_a": 4.6,
+            "score_b": 4.68,
+            "weight": 0.15,
+            "winner": "tie"
+          }
+        ],
+        "example_id": "PAIR-005",
+        "expected_winner": "B",
+        "failure_codes": [],
+        "judge_source": "offline_rubric",
+        "margin": 2.0845,
+        "matches_expected": true,
+        "model_a": "atlas-7b-synth",
+        "model_b": "meridian-12b-synth",
+        "rationale": "meridian-12b-synth preferred over atlas-7b-synth (A=2.29, B=4.37, margin=2.08 > 0.20). Key drivers: factuality (A=1.00, B=5.00, \u0394=-4.00); accuracy (A=1.68, B=4.09, \u0394=-2.41).",
+        "reference_comparison": {
+          "bigram_overlap_a": 0.0909,
+          "bigram_overlap_b": 0.3333,
+          "numeric_match_a": 0.3333,
+          "numeric_match_b": 1.0,
+          "token_f1_a": 0.3333,
+          "token_f1_b": 0.5075,
+          "token_recall_a": 0.2333,
+          "token_recall_b": 0.5667
+        },
+        "tie_margin_used": 0.2,
+        "weighted_score_a": 2.29,
+        "weighted_score_b": 4.3745,
+        "winner": "B",
+        "winning_model": "meridian-12b-synth"
+      }
+    ]
+  },
+  "display_name": "Pairwise Ranking & Human Preference Benchmark",
+  "execution_mode": "offline_deterministic",
+  "failed_checks": 0,
+  "failure_taxonomy_counts": {
+    "IAA_ZERO_VARIANCE": 2,
+    "TIE_BORDERLINE": 1
+  },
+  "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+  "fixture_source": "/home/claude/costaoteng-gif/ai-evaluation-systems-suite/data/samples/pairwise_ranking_samples.json",
+  "generated_at": "2026-12-06T00:00:00Z",
+  "module": "pairwise_ranking",
+  "notes": [
+    "Automated rubric vs human consensus agreement: 5/5 exact matches (kappa=1.0).",
+    "[iaa_nominal_preferences] Handled 2 missing annotation entry(ies) (5.6% missingness) natively via coincidence weights.",
+    "[iaa_nominal_preferences] Reliability meets Krippendorff's >= 0.800 threshold for dependable use.",
+    "[iaa_ordinal_likert] Handled 3 missing annotation entry(ies) (6.2% missingness) natively via coincidence weights.",
+    "[iaa_ordinal_likert] Reliability meets Krippendorff's >= 0.800 threshold for dependable use.",
+    "[iaa_zero_variance_edge] Zero variance detected: all pairable units received the exact same rating value (De = 0), so Krippendorff's alpha is mathematically undefined (0/0)."
+  ],
+  "passed_checks": 17,
+  "schema_version": "1.0.0",
+  "score": 0.8841,
+  "status": "warn",
+  "suite_version": "1.0.0",
+  "summary_metrics": {
+    "human_agreement_rate": 1.0,
+    "iaa_studies_evaluated": 3,
+    "judge_vs_human_kappa": 1.0,
+    "labeled_pairs": 5,
+    "mean_pair_margin": 1.4912,
+    "models_ranked": 3,
+    "tie_count": 1,
+    "tie_rate": 0.2,
+    "top_model": "meridian-12b-synth",
+    "total_pairs": 5
+  },
+  "synthetic_data_used": true,
+  "total_checks": 19,
+  "warned_checks": 2
+}

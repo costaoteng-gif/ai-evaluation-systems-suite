@@ -23,7 +23,8 @@ dist/
 *.egg
 
 # Generated audit report artifacts (keep data/samples/ fixtures tracked)
-reports/
+reports/*
+!reports/examples/
 *.sqlite
 *.db
 

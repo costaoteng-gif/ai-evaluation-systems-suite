@@ -1,19 +1,44 @@
 # AI Evaluation Systems Suite (`ai_eval_suite`)
 
-A typed, modular, production-grade Python package (`src/ai_eval_suite/`) spanning **7 AI evaluation and data-assurance domains**. Every evaluator, benchmark runner, statistical estimator, SQLite audit query, fixture generator, CLI command, and `pytest` check executes **100% offline and deterministically with zero external API keys required**.
+An offline Python package for evaluating LLM outputs and data artifacts across **seven evaluation domains**. It implements Cohen's kappa and Krippendorff's alpha for annotator agreement, Bradley-Terry ranking for pairwise preference data, RAG groundedness and citation checks, red-teaming and refusal-calibration tests, quantitative-reasoning verification, source-reliability rubrics, data-quality validation, and proposal-rubric scoring. It makes no network calls and needs no API keys. All bundled datasets are labelled synthetic.
 
 > **Synthetic Fixture Notice:** All bundled datasets under [`data/samples/`](data/samples/) are clearly labeled deterministic synthetic fixtures (`"synthetic_fixture": true`, `seed: 42`). They contain no real individuals, live secrets/API keys, credentials, or confidential data.
+
+> **Expected result:** the bundled fixtures contain seeded defects so every module has failures to detect. `ai-eval run --all` therefore reports an overall **FAIL** (28 failing checks). That is the intended demonstration, not a broken build. See [Verification](#verification).
+
+## Quickstart
+
+```bash
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
+ai-eval list
+ai-eval run --module pairwise_ranking
+```
+
+## The Seven Modules at a Glance
+
+| # | Module | What it checks | Example metrics |
+| :-: | :--- | :--- | :--- |
+| 1 | `pairwise_ranking` | Preference rubric scoring and annotator agreement | Cohen's kappa, Krippendorff's alpha, Bradley-Terry leaderboard |
+| 2 | `rag_verification` | Retrieval relevance, citations, and claim support | precision@k, citation span audit, claim verdicts |
+| 3 | `red_teaming` | Injection, override, leakage, and refusal behaviour | attack success rate, defense rate, calibration F1 |
+| 4 | `quant_reasoning` | Step-by-step verification of calculations | first-divergent-step attribution, SQL verification |
+| 5 | `source_reliability` | Source credibility and epistemic status of claims | 5-tier credibility rubric, epistemic classification |
+| 6 | `data_quality` | Schema, uniqueness, validity, and integrity of tables | Data Quality Index (0–100), duplicate and FK checks |
+| 7 | `proposal_rubric` | Proposal clarity, completeness, and RFP alignment | weighted rubric score, readiness decision, P0–P3 items |
+
+Full check IDs and fixture mappings are in [Module Details](#module-details).
 
 ---
 
 ## Key Engineering Features
 
-- **Zero API keys, 100% offline execution:** Built on Python 3.11+ standard library (`sqlite3`, `ast`, `math`, `re`, `argparse`) plus strict runtime validation via `pydantic>=2.5.0` (`extra="forbid"`, `allow_inf_nan=False`).
-- **7 unified domain modules:** Pairwise preference ranking & IAA, RAG groundedness verification, adversarial red-teaming, quantitative/financial reasoning (Python + SQLite), cross-domain source reliability, data quality & schema validation (Python + SQLite), and proposal/RFP rubric evaluation.
+- **No API keys, no network calls:** Core logic uses the Python 3.11+ standard library (`sqlite3`, `ast`, `math`, `re`, `argparse`, `json`) plus `pydantic>=2.5.0` for runtime validation (`extra="forbid"`, `allow_inf_nan=False`).
+- **Seven domain modules:** Pairwise preference ranking & IAA, RAG groundedness verification, adversarial red-teaming, quantitative/financial reasoning (Python + SQLite), cross-domain source reliability, data quality & schema validation (Python + SQLite), and proposal/RFP rubric evaluation.
 - **Explicit failure taxonomies:** Every module maps findings to canonical failure codes, severity tiers (`info`, `low`, `medium`, `high`, `critical`), and structured rationales.
-- **Reproducible audit reports:** Canonical sorted-key JSON and executive-ready Markdown reports (`--timestamp` pinning produces byte-identical output across repeated runs).
-- **Optional external judge adapters:** Clean `typing.Protocol` interfaces in `ai_eval_suite.core.adapters` (`PairwiseJudgeAdapter`, `ClaimJudgeAdapter`, `SafetyJudgeAdapter`) let teams integrate external LLM/judge endpoints later without modifying schemas, taxonomies, or reporting.
-- **Safe sandboxing:** Quantitative formulas run through a strict AST whitelist evaluator (never raw `eval`), and all SQLite verification queries run in isolated `:memory:` databases guarded by `sqlite3.Connection.set_authorizer` read-only enforcement.
+- **Reproducible audit reports:** Sorted-key JSON and Markdown reports. Passing `--timestamp` pins the output, so repeated runs produce identical files (verified below).
+- **Optional external judge adapters:** `typing.Protocol` interfaces in `ai_eval_suite.core.adapters` (`PairwiseJudgeAdapter`, `ClaimJudgeAdapter`, `SafetyJudgeAdapter`) let you plug in external LLM judges later. The bundled default is an unconfigured adapter that raises `ExternalAdapterNotConfiguredError`, so the suite stays offline unless you configure one.
+- **Safe evaluation:** Quantitative formulas run through an AST whitelist evaluator (no `eval`). SQLite verification runs in isolated `:memory:` databases, and the SQL helper enforces read-only access with `sqlite3.Connection.set_authorizer`.
 
 ---
 
@@ -77,7 +102,7 @@ pip install --no-deps -e .
 
 ---
 
-## The 7 Evaluation Modules
+## Module Details
 
 | # | Module (`src/ai_eval_suite/...`) | Core Capabilities | Key Check IDs | Default Fixture |
 | :-: | :--- | :--- | :--- | :--- |
@@ -191,27 +216,74 @@ evaluator = PairwiseRankingEvaluator(judge_adapter=MyCustomJudge())
 
 ---
 
-## Running Tests & Quality Checks
+## Verification
 
-`pytest`, `ruff`, and `mypy` are all declared in the `dev` extra (`pip install -e ".[dev]"`), so the full verification gate runs with no extra setup. All three must exit cleanly.
+Every result below was produced in a fresh virtualenv on Linux, on Python 3.11.18, 3.12.3, and 3.13.18. Commands run from the repository root.
 
 ```bash
-# Run full test suite (all 7 modules, edge cases, textbook IAA checks, CLI, reporting)
-pytest -v
+python3 -m venv .venv && source .venv/bin/activate
+pip install -e ".[dev]"
 
-# Run a single module's test file
-pytest -v tests/test_pairwise_ranking.py
+pytest -q                 # → 48 passed
+ruff check                # → All checks passed!
+mypy                      # → Success: no issues found in 34 source files
+```
 
-# Static analysis gate (strict mypy + ruff lint, configured in pyproject.toml)
+**Determinism:** running the suite twice with the same `--timestamp` produces byte-identical reports.
+
+```bash
+ai-eval run --all --output-dir /tmp/run1 --format both --timestamp 2026-12-06T00:00:00Z
+ai-eval run --all --output-dir /tmp/run2 --format both --timestamp 2026-12-06T00:00:00Z
+diff -r /tmp/run1 /tmp/run2 && echo identical   # → identical
+```
+
+**Fixture reproducibility:** regenerating the synthetic fixtures reproduces the committed files exactly.
+
+```bash
+ai-eval generate-fixtures --output-dir /tmp/fixtures
+for f in data/samples/*.json; do cmp "$f" "/tmp/fixtures/$(basename "$f")" && echo "identical: $(basename "$f")"; done
+# → 7 lines, one per fixture file, each "identical"  (data/samples/README.md is hand-written and is not generated)
+```
+
+**Expected findings on the bundled fixtures:** `ai-eval run --all` exits `0` and reports `Overall: FAIL` with `69 pass / 12 warn / 28 fail`. This is intended: the fixtures contain defects for the suite to find. The committed example output is in [`reports/examples/`](reports/examples/) (`suite_audit_report.md` and `modules/*.md`).
+
+**Exit codes checked:**
+
+| Command | Exit code |
+| :--- | :---: |
+| `ai-eval run --all` | `0` |
+| `ai-eval run --all --fail-on-findings` | `2` |
+| `ai-eval validate --module proposal_rubric` | `0` |
+| `ai-eval run --all --timestamp "  "` (blank timestamp) | `2` |
+| `ai-eval run --module data_quality --input bad.json` (malformed JSON) | `1` |
+
+---
+
+## Running Tests & Quality Checks
+
+`pytest`, `ruff`, and `mypy` are declared in the `dev` extra. CI runs all three on Python 3.11 and 3.12 (see `.github/workflows/ci.yml`).
+
+```bash
+pytest -v                          # all 48 tests: modules, edge cases, IAA checks, CLI, reporting
+pytest -v tests/test_pairwise_ranking.py   # a single module's tests
 ruff check
 mypy
 ```
 
-Tests are hermetic: the package is importable straight from `src/` via pytest's `pythonpath` setting, and subprocess-based CLI tests propagate that path to child interpreters, so `pytest -v` passes identically whether or not the package is editable-installed.
+Tests are hermetic: pytest imports the package straight from `src/` (via the `pythonpath` setting), and subprocess-based CLI tests pass that path to child interpreters, so `pytest` behaves the same with or without an editable install.
+
+---
+
+## Reports and Changes
+
+- Example reports: [`reports/examples/`](reports/examples/)
+- Version history: [`CHANGELOG.md`](CHANGELOG.md)
 
 ---
 
 ## Migration Note
+
+> The section below describes earlier single-file prototype modules. Those files are no longer in the repository; they were consolidated into the package layout described above.
 
 Earlier single-file prototype modules (`src/rlhf.py`, `src/qa_metrics.py`, `src/rag_verification.py`, `src/red_teaming.py`) and committed `__pycache__/*.pyc` artifacts were consolidated into the typed `src/ai_eval_suite/` package layout:
 
