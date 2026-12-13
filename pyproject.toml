@@ -37,6 +37,8 @@ dev = [
     "ruff>=0.6.0",
     "mypy>=1.8.0",
     "hypothesis>=6.100.0",
+    "scikit-learn>=1.4",
+    "krippendorff>=0.6",
 ]
 
 [project.scripts]
