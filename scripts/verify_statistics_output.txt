@@ -1,0 +1,16 @@
+== Cohen's kappa (pairwise, two raters) ==
+PASS  kappa unweighted annotator_alpha vs annotator_beta: suite=0.8608 reference=0.8607594937 |diff|=4.05e-05 round4_match=True
+PASS  kappa unweighted annotator_alpha vs annotator_gamma: suite=0.8438 reference=0.8437500000 |diff|=5.00e-05 round4_match=True
+PASS  kappa unweighted annotator_beta vs annotator_gamma: suite=0.7250 reference=0.7250000000 |diff|=0.00e+00 round4_match=True
+PASS  kappa linear rater_1 vs rater_2: suite=0.9412 reference=0.9411764706 |diff|=2.35e-05 round4_match=True
+PASS  kappa quadratic rater_1 vs rater_2: suite=0.9756 reference=0.9756097561 |diff|=9.76e-06 round4_match=True
+
+== Krippendorff's alpha ==
+PASS  alpha nominal, 3 raters: suite=0.8221 reference=0.8221024259 |diff|=2.43e-06 round4_match=True
+PASS  alpha ordinal, 4 raters: suite=0.9426 reference=0.9425509307 |diff|=4.91e-05 round4_match=True
+
+== Zero-variance edge case (both implementations must report undefined) ==
+PASS  zero variance: alpha=None kappa=None
+
+All comparisons passed.
+exit=0

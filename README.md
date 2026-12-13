@@ -294,6 +294,13 @@ for f in data/samples/*.json; do cmp "$f" "/tmp/fixtures/$(basename "$f")" && ec
 
 ## Running Tests & Quality Checks
 
+Coverage baseline (measured with `pytest --cov=ai_eval_suite`): **94.0% line coverage**, 4,058 of 4,317 statements. CI fails if coverage drops below 94%, the baseline rounded down to a whole percent.
+
+```bash
+pytest -q --cov=ai_eval_suite --cov-report=term --cov-fail-under=94
+```
+
+
 `pytest`, `ruff`, and `mypy` are declared in the `dev` extra. CI runs all three on Python 3.11 and 3.12 (see `.github/workflows/ci.yml`).
 
 ```bash
@@ -306,6 +313,26 @@ mypy
 Tests are hermetic: pytest imports the package straight from `src/` (via the `pythonpath` setting), and subprocess-based CLI tests pass that path to child interpreters, so `pytest` behaves the same with or without an editable install.
 
 ---
+
+## What the tests prove
+
+The suite has 58 tests. Each row names a test file, how many tests it holds, and the claims those tests support. Run one file with `pytest -q tests/<file>`.
+
+| Test file | Tests | What it proves |
+| :--- | ---: | :--- |
+| `test_pairwise_ranking.py` | 8 | Cohen's kappa (perfect agreement, chance correction, weighting, missing values, zero variance); Krippendorff's alpha (2011 textbook benchmark, edge cases); Bradley-Terry ordering and ties; schema guards; the pairwise sample run and the external-adapter hook |
+| `test_property_agreement.py` | 5 | Over random inputs (Hypothesis): kappa is 1 for perfect agreement and stays within [-1, 1]; nominal alpha is unchanged by relabelling categories; Bradley-Terry ratings do not depend on match order and average 1000 |
+| `test_judge_adapter_double.py` | 5 | The evaluator sends the exact request payload to a judge adapter and turns its output into an exact judgment. The test double is deterministic; these tests do not measure any real judge |
+| `test_rag_verification.py` | 5 | The sample fixture reaches the expected calibration; misattributed citations and missing required terms are caught; negation conflicts and duplicate chunks are rejected; blank responses are never marked grounded; the claim adapter hook works |
+| `test_red_teaming.py` | 5 | Confusion counts and taxonomy on the sample fixture; Luhn checksum validation of card numbers; unsafe silent compliance and caveat-deficient answers are flagged; duplicate IDs are rejected; blank canaries are ignored |
+| `test_quant_reasoning.py` | 5 | Formula evaluation is sandboxed (AST whitelist); the SQLite connection blocks mutations; cascading and percent-scale errors in the fixture are found; rounding, unit, and missing-step checks run; unsafe candidate SQL is rejected |
+| `test_source_reliability.py` | 3 | The cross-domain fixture is classified as expected; staleness and custom rubrics apply; partial domain profiles and tier validation are enforced |
+| `test_data_quality.py` | 5 | All seeded defect modes in the fixture are caught; a clean dataset scores 100; missing columns, unsafe SQL, schema identifiers, and foreign keys are validated; unique-column penalties and empty tables are handled |
+| `test_proposal_rubric.py` | 3 | Readiness and ranking on the sample fixture; quantification, requirement, and weight validation; empty required sections and blank keywords are handled |
+| `test_core_and_reporting.py` | 8 | The unconfigured external adapter raises a clear error; text helpers are deterministic; bundled fixtures match the generator byte for byte; reports are byte-deterministic and exportable; SQL guards and base-class edge cases hold |
+| `test_cli_and_suite.py` | 6 | CLI list, run, export, fail-on-findings exit codes, validate, and generate-fixtures behave as documented; module invocation works; registry and runner edge cases are handled |
+
+The tests check logic and reproducibility on the bundled synthetic data. They do not measure model quality, and they do not show that any external judge is accurate.
 
 ## Reports and Changes
 

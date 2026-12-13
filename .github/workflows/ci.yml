@@ -24,8 +24,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[dev]"
-      - name: Run tests
-        run: pytest -q
+      - name: Run tests with coverage gate
+        # Baseline measured on this commit: 94.0% line coverage (4,058 of 4,317 statements).
+        # The gate is the baseline rounded down to a whole percent; it is not a target.
+        run: pytest -q --cov=ai_eval_suite --cov-report=term --cov-fail-under=94
+      - name: Run quickstart notebook top to bottom
+        run: jupyter nbconvert --to notebook --execute --stdout examples/quickstart.ipynb > /dev/null
       - name: Lint
         run: ruff check
       - name: Type check
