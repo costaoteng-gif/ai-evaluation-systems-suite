@@ -294,6 +294,13 @@ for f in data/samples/*.json; do cmp "$f" "/tmp/fixtures/$(basename "$f")" && ec
 
 ## Running Tests & Quality Checks
 
+Coverage baseline (measured with `pytest --cov=ai_eval_suite`): **94.0% line coverage**, 4,058 of 4,317 statements. CI fails if coverage drops below 94%, the baseline rounded down to a whole percent.
+
+```bash
+pytest -q --cov=ai_eval_suite --cov-report=term --cov-fail-under=94
+```
+
+
 `pytest`, `ruff`, and `mypy` are declared in the `dev` extra. CI runs all three on Python 3.11 and 3.12 (see `.github/workflows/ci.yml`).
 
 ```bash
