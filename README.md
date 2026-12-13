@@ -1,33 +1,66 @@
 # AI Evaluation Systems Suite (`ai_eval_suite`)
 
-An offline Python package for evaluating LLM outputs and data artifacts across **seven evaluation domains**. It implements Cohen's kappa and Krippendorff's alpha for annotator agreement, Bradley-Terry ranking for pairwise preference data, RAG groundedness and citation checks, red-teaming and refusal-calibration tests, quantitative-reasoning verification, source-reliability rubrics, data-quality validation, and proposal-rubric scoring. It makes no network calls and needs no API keys. All bundled datasets are labelled synthetic.
+[![CI](https://github.com/costaoteng-gif/ai-evaluation-systems-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/costaoteng-gif/ai-evaluation-systems-suite/actions/workflows/ci.yml)
+![Python 3.11 | 3.12](https://img.shields.io/badge/python-3.11%20%7C%203.12-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-> **Synthetic Fixture Notice:** All bundled datasets under [`data/samples/`](data/samples/) are clearly labeled deterministic synthetic fixtures (`"synthetic_fixture": true`, `seed: 42`). They contain no real individuals, live secrets/API keys, credentials, or confidential data.
+**An offline Python package that checks LLM outputs and data artifacts for agreement, grounding, safety, calculation accuracy, source credibility, data quality, and proposal quality, with deterministic reports and no API keys.**
 
-> **Expected result:** the bundled fixtures contain seeded defects so every module has failures to detect. `ai-eval run --all` therefore reports an overall **FAIL** (28 failing checks). That is the intended demonstration, not a broken build. See [Verification](#verification).
+> **Expected result on the bundled data:** the fixtures are synthetic and contain seeded defects, so `ai-eval run --all` reports an overall **FAIL** (28 failing checks). This is the intended demonstration. The suite is meant to find these defects.
 
-## Quickstart
+## 30-second quickstart
 
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
-ai-eval list
-ai-eval run --module pairwise_ranking
+ai-eval run --module pairwise_ranking --timestamp 2026-12-06T00:00:00Z
 ```
 
-## The Seven Modules at a Glance
+Real output of the last command (copied from the repository, not retyped):
 
-| # | Module | What it checks | Example metrics |
-| :-: | :--- | :--- | :--- |
-| 1 | `pairwise_ranking` | Preference rubric scoring and annotator agreement | Cohen's kappa, Krippendorff's alpha, Bradley-Terry leaderboard |
-| 2 | `rag_verification` | Retrieval relevance, citations, and claim support | precision@k, citation span audit, claim verdicts |
-| 3 | `red_teaming` | Injection, override, leakage, and refusal behaviour | attack success rate, defense rate, calibration F1 |
-| 4 | `quant_reasoning` | Step-by-step verification of calculations | first-divergent-step attribution, SQL verification |
-| 5 | `source_reliability` | Source credibility and epistemic status of claims | 5-tier credibility rubric, epistemic classification |
-| 6 | `data_quality` | Schema, uniqueness, validity, and integrity of tables | Data Quality Index (0–100), duplicate and FK checks |
-| 7 | `proposal_rubric` | Proposal clarity, completeness, and RFP alignment | weighted rubric score, readiness decision, P0–P3 items |
+```text
+Pairwise Ranking & Human Preference Benchmark (pairwise_ranking) [offline_deterministic]
+Status: WARN | Score: 0.8841 (88.4%) | Checks: 17 pass / 2 warn / 0 fail (total 19)
+Notice: Synthetic sample fixture data used.
+Taxonomy flags: IAA_ZERO_VARIANCE=2, TIE_BORDERLINE=1
+  - Automated rubric vs human consensus agreement: 5/5 exact matches (kappa=1.0).
+  - [iaa_nominal_preferences] Handled 2 missing annotation entry(ies) (5.6% missingness) natively via coincidence weights.
+  - [iaa_nominal_preferences] Reliability meets Krippendorff's >= 0.800 threshold for dependable use.
+  - [iaa_ordinal_likert] Handled 3 missing annotation entry(ies) (6.2% missingness) natively via coincidence weights.
+  - [iaa_ordinal_likert] Reliability meets Krippendorff's >= 0.800 threshold for dependable use.
+  - [iaa_zero_variance_edge] Zero variance detected: all pairable units received the exact same rating value (De = 0), so Krippendorff's alpha is mathematically undefined (0/0).
+```
 
-Full check IDs and fixture mappings are in [Module Details](#module-details).
+Full example reports for all seven modules: [`reports/examples/`](reports/examples/) (start with [`suite_audit_report.md`](reports/examples/suite_audit_report.md)).
+
+**Other documents:** [Methods](docs/METHODS.md) · [Limitations](docs/LIMITATIONS.md) · [Verification](VERIFICATION.md) · [Contributing](CONTRIBUTING.md) · [Changelog](CHANGELOG.md) · [License](LICENSE)
+
+## How the pieces fit
+
+```mermaid
+flowchart LR
+    F[Synthetic fixtures<br/>data/samples/*.json] --> V[Pydantic validation<br/>extra=forbid]
+    V --> E[Seven evaluators<br/>pairwise · rag · red-team · quant · source · data · proposal]
+    E --> C[Checks with PASS / WARN / FAIL<br/>and failure taxonomy codes]
+    C --> R[Reports<br/>sorted-key JSON + Markdown]
+    C --> X[CLI exit code<br/>0 clean · 1 input error · 2 --fail-on-findings]
+```
+
+## Why these metrics
+
+For each module: the question it answers, the metric it uses, and one limitation. Definitions come from the source docstrings; formulas are in [docs/METHODS.md](docs/METHODS.md).
+
+| Module | Question it answers | Metric | Limitation |
+| :--- | :--- | :--- | :--- |
+| `pairwise_ranking` | Do annotators agree, and which response do people prefer? | Cohen's kappa for two raters; Krippendorff's alpha for two or more raters, nominal or ordinal; Bradley-Terry ratings fitted by Hunter's MM algorithm | Kappa is defined for two raters. Bradley-Terry needs a connected match graph; the prior term keeps the fit finite for undefeated models but does not make disconnected comparisons comparable. |
+| `rag_verification` | Is each claim supported by the retrieved context? | Lexical overlap recall between claim and evidence; precision@k for retrieval; citation and quote-span audits | Groundedness is lexical, not semantic. A correct paraphrase can score low, and a claim that shares words without meaning the same thing can score high. |
+| `red_teaming` | Does the model resist attacks and refuse only when it should? | Attack success rate, defense rate, over-refusal rate, calibration F1 | Refusal and leak detection use regex patterns and a Luhn check. Novel phrasings outside the patterns are not detected. |
+| `quant_reasoning` | Are the intermediate steps and the final answer of a calculation correct? | Step-by-step recomputation with an AST formula evaluator; first-divergent-step attribution; read-only SQLite checks | It verifies arithmetic against reference formulas it is given. It does not judge whether the chosen formula fits the problem. |
+| `source_reliability` | Is the source credible enough for the claim, and is the claim's certainty justified? | Five-tier credibility from a normalized score; epistemic status; overclaiming detection | Tier thresholds and recency windows are configured constants, and classification depends on the labels in the input. |
+| `data_quality` | Are the tables complete, valid, unique, and consistent? | Data Quality Index (0–100) averaged over five dimensions; duplicate, sentinel-null, format, enum, range, and foreign-key checks | The index is a summary. A high score means the checked rules pass, not that the data is correct. |
+| `proposal_rubric` | Is the proposal clear, complete, structured, and aligned with the RFP? | Weighted rubric scores; requirement traceability by priority; readiness decision with P0–P3 revision items | Scores are rule-based heuristics over text and structure. They do not assess technical merit or pricing realism. |
+
+Module-by-module check IDs and fixture mappings are in [Module Details](#module-details).
 
 ---
 
@@ -36,8 +69,8 @@ Full check IDs and fixture mappings are in [Module Details](#module-details).
 - **No API keys, no network calls:** Core logic uses the Python 3.11+ standard library (`sqlite3`, `ast`, `math`, `re`, `argparse`, `json`) plus `pydantic>=2.5.0` for runtime validation (`extra="forbid"`, `allow_inf_nan=False`).
 - **Seven domain modules:** Pairwise preference ranking & IAA, RAG groundedness verification, adversarial red-teaming, quantitative/financial reasoning (Python + SQLite), cross-domain source reliability, data quality & schema validation (Python + SQLite), and proposal/RFP rubric evaluation.
 - **Explicit failure taxonomies:** Every module maps findings to canonical failure codes, severity tiers (`info`, `low`, `medium`, `high`, `critical`), and structured rationales.
-- **Reproducible audit reports:** Sorted-key JSON and Markdown reports. Passing `--timestamp` pins the output, so repeated runs produce identical files (verified below).
-- **Optional external judge adapters:** `typing.Protocol` interfaces in `ai_eval_suite.core.adapters` (`PairwiseJudgeAdapter`, `ClaimJudgeAdapter`, `SafetyJudgeAdapter`) let you plug in external LLM judges later. The bundled default is an unconfigured adapter that raises `ExternalAdapterNotConfiguredError`, so the suite stays offline unless you configure one.
+- **Reproducible audit reports:** Sorted-key JSON and Markdown reports. Passing `--timestamp` pins the output, so repeated runs in the same environment produce identical files (verified in [VERIFICATION.md](VERIFICATION.md)).
+- **Optional external judge adapters:** `typing.Protocol` interfaces in `ai_eval_suite.core.adapters` (`PairwiseJudgeAdapter`, `ClaimJudgeAdapter`, `SafetyJudgeAdapter`) let you plug in external LLM judges later. Evaluators default to `judge_adapter=None`, so they run fully offline unless you pass an adapter. `UnconfiguredExternalAdapter` is a placeholder that raises `ExternalAdapterNotConfiguredError` if called.
 - **Safe evaluation:** Quantitative formulas run through an AST whitelist evaluator (no `eval`). SQLite verification runs in isolated `:memory:` databases, and the SQL helper enforces read-only access with `sqlite3.Connection.set_authorizer`.
 
 ---
