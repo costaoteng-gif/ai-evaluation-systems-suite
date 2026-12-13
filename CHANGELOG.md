@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Property-based tests (Hypothesis) for kappa range and perfect agreement, alpha relabelling invariance, and Bradley-Terry order invariance and Elo centring. See `tests/test_property_agreement.py`.
+- `scripts/verify_statistics.py`: compares kappa and alpha with scikit-learn and the `krippendorff` package on the bundled fixture. Committed output in `scripts/verify_statistics_output.txt`.
+- Deterministic judge-adapter test double (`MockPairwiseJudge`) with exact-output tests. See `tests/test_judge_adapter_double.py`. It is a test double, not an LLM judge.
+- `examples/quickstart.ipynb`: runs one module end to end, saved with executed output. CI executes it top to bottom.
+- Coverage gate in CI at the measured baseline of 94% (recorded in the README).
+- "What the tests prove" section in the README, mapping each test file to the claims it supports.
+- Dev-extra dependencies only: hypothesis, scikit-learn, krippendorff, pytest-cov, nbconvert, ipykernel, nbformat.
+
+### Changed
+
+- CI runs the test suite with coverage and executes the quickstart notebook.
+
 ### Documentation
 
 - README first screen: purpose, 30-second quickstart, real example output, CI and Python badges, data-flow diagram, and a per-module "Why these metrics" table.
