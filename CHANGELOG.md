@@ -2,6 +2,17 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Documentation
+
+- README first screen: purpose, 30-second quickstart, real example output, CI and Python badges, data-flow diagram, and a per-module "Why these metrics" table.
+- `docs/METHODS.md`: formulas and references for Cohen's kappa (including weighting and PABAK), Krippendorff's alpha, and Bradley-Terry ratings, matched to the implementing functions.
+- `docs/LIMITATIONS.md`: scope, statistical, text-check, and reproducibility limits.
+- `CONTRIBUTING.md`: setup and the full quality gate.
+- `VERIFICATION.md`: captured output from every documented command in a fresh Python 3.11 virtualenv, with known differences.
+- `LICENSE`: MIT license file (previously declared in `pyproject.toml` only).
+
 ## [1.0.0]
 
 ### Added
