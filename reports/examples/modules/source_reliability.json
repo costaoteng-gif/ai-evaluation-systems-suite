@@ -1,0 +1,648 @@
+{
+  "checks": [
+    {
+      "check_id": "SR-CREDIBILITY",
+      "failure_codes": [],
+      "item_id": "SR-SCI-01",
+      "message": "[science] 2 source(s), mean_cred=0.910, highest_tier=tier_1, primary_ratio=100%.",
+      "metadata": {},
+      "score": 0.91,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-EPISTEMIC",
+      "failure_codes": [],
+      "item_id": "SR-SCI-01",
+      "message": "[science] verified_evidence: Verified evidence: directly supported by 2 high-tier source(s) across 2 publisher(s) (highest=tier_1).",
+      "metadata": {},
+      "score": 0.97,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-CREDIBILITY",
+      "failure_codes": [
+        "RETRACTED_SOURCE"
+      ],
+      "item_id": "SR-SCI-02",
+      "message": "[science] 1 source(s), mean_cred=0.050, highest_tier=none, primary_ratio=100%.",
+      "metadata": {},
+      "score": 0.05,
+      "severity": "high",
+      "status": "fail"
+    },
+    {
+      "check_id": "SR-EPISTEMIC",
+      "failure_codes": [
+        "CONTRADICTED_CLAIM",
+        "OVERCLAIMING_CERTAINTY"
+      ],
+      "item_id": "SR-SCI-02",
+      "message": "[science] contradicted_claim: All supporting evidence has been retracted. Overclaiming detected: definitive language exceeds evidence strength.",
+      "metadata": {},
+      "score": 0.1,
+      "severity": "critical",
+      "status": "fail"
+    },
+    {
+      "check_id": "SR-CREDIBILITY",
+      "failure_codes": [],
+      "item_id": "SR-ECO-01",
+      "message": "[economics] 1 source(s), mean_cred=0.950, highest_tier=tier_1, primary_ratio=100%.",
+      "metadata": {},
+      "score": 0.95,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-EPISTEMIC",
+      "failure_codes": [],
+      "item_id": "SR-ECO-01",
+      "message": "[economics] verified_evidence: Verified evidence: directly supported by 1 high-tier source(s) across 1 publisher(s) (highest=tier_1).",
+      "metadata": {},
+      "score": 0.95,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-CREDIBILITY",
+      "failure_codes": [],
+      "item_id": "SR-ECO-02",
+      "message": "[economics] 2 source(s), mean_cred=0.765, highest_tier=tier_2, primary_ratio=50%.",
+      "metadata": {},
+      "score": 0.765,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-EPISTEMIC",
+      "failure_codes": [],
+      "item_id": "SR-ECO-02",
+      "message": "[economics] corroborated_inference: Corroborated inference: supported across 2 independent credible publishers, but without Tier-1 or multi-source Tier-2 direct proof.",
+      "metadata": {},
+      "score": 0.7038,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-CREDIBILITY",
+      "failure_codes": [],
+      "item_id": "SR-BUS-01",
+      "message": "[business] 1 source(s), mean_cred=0.560, highest_tier=tier_3, primary_ratio=0%.",
+      "metadata": {},
+      "score": 0.56,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-EPISTEMIC",
+      "failure_codes": [
+        "OVERCLAIMING_CERTAINTY",
+        "SINGLE_SOURCE_DEPENDENCY"
+      ],
+      "item_id": "SR-BUS-01",
+      "message": "[business] single_source_inference: Single-source inference: relies on only 1 independent credible publisher (max credibility=0.56); seek independent corroboration. Overclaiming detected: definitive language exceeds evidence strength.",
+      "metadata": {},
+      "score": 0.3368,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "SR-CREDIBILITY",
+      "failure_codes": [
+        "MISSING_IDENTIFIER"
+      ],
+      "item_id": "SR-BUS-02",
+      "message": "[business] 2 source(s), mean_cred=0.480, highest_tier=tier_5, primary_ratio=50%.",
+      "metadata": {},
+      "score": 0.48,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "SR-EPISTEMIC",
+      "failure_codes": [
+        "CONTRADICTED_CLAIM",
+        "OVERCLAIMING_CERTAINTY"
+      ],
+      "item_id": "SR-BUS-02",
+      "message": "[business] contradicted_claim: Contradicted by 1 credible source(s) (max credibility=0.92 vs support=0.04). Overclaiming detected: definitive language exceeds evidence strength.",
+      "metadata": {},
+      "score": 0.0,
+      "severity": "critical",
+      "status": "fail"
+    },
+    {
+      "check_id": "SR-CREDIBILITY",
+      "failure_codes": [],
+      "item_id": "SR-TEC-01",
+      "message": "[technology] 1 source(s), mean_cred=0.950, highest_tier=tier_1, primary_ratio=100%.",
+      "metadata": {},
+      "score": 0.95,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-EPISTEMIC",
+      "failure_codes": [],
+      "item_id": "SR-TEC-01",
+      "message": "[technology] verified_evidence: Verified evidence: directly supported by 1 high-tier source(s) across 1 publisher(s) (highest=tier_1).",
+      "metadata": {},
+      "score": 0.95,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "SR-CREDIBILITY",
+      "failure_codes": [
+        "CONFLICT_OF_INTEREST",
+        "LOW_TIER_SOURCE_ONLY",
+        "MISSING_IDENTIFIER"
+      ],
+      "item_id": "SR-TEC-02",
+      "message": "[technology] 2 source(s), mean_cred=0.000, highest_tier=tier_5, primary_ratio=0%.",
+      "metadata": {},
+      "score": 0.0,
+      "severity": "high",
+      "status": "fail"
+    },
+    {
+      "check_id": "SR-EPISTEMIC",
+      "failure_codes": [
+        "OVERCLAIMING_CERTAINTY",
+        "UNVERIFIED_CLAIM"
+      ],
+      "item_id": "SR-TEC-02",
+      "message": "[technology] unverified_claim: Unverified claim: no supporting source reached the credible threshold (0.50); highest=0.00. Overclaiming detected: definitive language exceeds evidence strength.",
+      "metadata": {},
+      "score": 0.0,
+      "severity": "high",
+      "status": "fail"
+    }
+  ],
+  "details": {
+    "assessments": [
+      {
+        "claim_id": "SR-SCI-01",
+        "contradicting_credible_sources": 0,
+        "domain": "science",
+        "epistemic_status": "verified_evidence",
+        "expected_epistemic_status": "verified_evidence",
+        "failure_codes": [],
+        "highest_supporting_tier": "tier_1",
+        "independent_credible_supporters": 2,
+        "inferred_certainty": "definitive",
+        "matches_expected": true,
+        "overclaiming_detected": false,
+        "primary_source_ratio": 1.0,
+        "rationale": "Verified evidence: directly supported by 2 high-tier source(s) across 2 publisher(s) (highest=tier_1).",
+        "reliability_score": 0.97,
+        "source_scores": [
+          {
+            "adjustments": {
+              "peer_review_bonus": 0.08
+            },
+            "base_score": 0.94,
+            "excerpt_overlap": 0.75,
+            "final_credibility": 1.0,
+            "flags": [],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Journal of Synthetic Energy Materials",
+            "source_id": "SRC-01",
+            "source_type": "peer_reviewed_journal",
+            "stance": "direct_support",
+            "tier": "tier_1"
+          },
+          {
+            "adjustments": {},
+            "base_score": 0.82,
+            "excerpt_overlap": 0.625,
+            "final_credibility": 0.82,
+            "flags": [],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Nordic Battery Research Institute",
+            "source_id": "SRC-02",
+            "source_type": "research_institute",
+            "stance": "direct_support",
+            "tier": "tier_2"
+          }
+        ]
+      },
+      {
+        "claim_id": "SR-SCI-02",
+        "contradicting_credible_sources": 0,
+        "domain": "science",
+        "epistemic_status": "contradicted_claim",
+        "expected_epistemic_status": "contradicted_claim",
+        "failure_codes": [
+          "CONTRADICTED_CLAIM",
+          "OVERCLAIMING_CERTAINTY",
+          "RETRACTED_SOURCE"
+        ],
+        "highest_supporting_tier": null,
+        "independent_credible_supporters": 0,
+        "inferred_certainty": "definitive",
+        "matches_expected": true,
+        "overclaiming_detected": true,
+        "primary_source_ratio": 1.0,
+        "rationale": "All supporting evidence has been retracted. Overclaiming detected: definitive language exceeds evidence strength.",
+        "reliability_score": 0.1,
+        "source_scores": [
+          {
+            "adjustments": {
+              "retraction_override": -0.89
+            },
+            "base_score": 0.94,
+            "excerpt_overlap": 0.4545,
+            "final_credibility": 0.05,
+            "flags": [
+              "RETRACTED_SOURCE"
+            ],
+            "is_retracted": true,
+            "is_stale": false,
+            "publisher": "Archive of Experimental Physics (Synthetic)",
+            "source_id": "SRC-03",
+            "source_type": "peer_reviewed_journal",
+            "stance": "direct_support",
+            "tier": "tier_5"
+          }
+        ]
+      },
+      {
+        "claim_id": "SR-ECO-01",
+        "contradicting_credible_sources": 0,
+        "domain": "economics",
+        "epistemic_status": "verified_evidence",
+        "expected_epistemic_status": "verified_evidence",
+        "failure_codes": [],
+        "highest_supporting_tier": "tier_1",
+        "independent_credible_supporters": 1,
+        "inferred_certainty": "definitive",
+        "matches_expected": true,
+        "overclaiming_detected": false,
+        "primary_source_ratio": 1.0,
+        "rationale": "Verified evidence: directly supported by 1 high-tier source(s) across 1 publisher(s) (highest=tier_1).",
+        "reliability_score": 0.95,
+        "source_scores": [
+          {
+            "adjustments": {},
+            "base_score": 0.95,
+            "excerpt_overlap": 0.7143,
+            "final_credibility": 0.95,
+            "flags": [],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Meridian Bureau of National Statistics",
+            "source_id": "SRC-04",
+            "source_type": "official_statistics_agency",
+            "stance": "direct_support",
+            "tier": "tier_1"
+          }
+        ]
+      },
+      {
+        "claim_id": "SR-ECO-02",
+        "contradicting_credible_sources": 0,
+        "domain": "economics",
+        "epistemic_status": "corroborated_inference",
+        "expected_epistemic_status": "corroborated_inference",
+        "failure_codes": [],
+        "highest_supporting_tier": "tier_2",
+        "independent_credible_supporters": 2,
+        "inferred_certainty": "hedged",
+        "matches_expected": true,
+        "overclaiming_detected": false,
+        "primary_source_ratio": 0.5,
+        "rationale": "Corroborated inference: supported across 2 independent credible publishers, but without Tier-1 or multi-source Tier-2 direct proof.",
+        "reliability_score": 0.7038,
+        "source_scores": [
+          {
+            "adjustments": {},
+            "base_score": 0.78,
+            "excerpt_overlap": 0.2667,
+            "final_credibility": 0.78,
+            "flags": [],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Atlantic Economic Working Papers",
+            "source_id": "SRC-05",
+            "source_type": "preprint_working_paper",
+            "stance": "indirect_support",
+            "tier": "tier_2"
+          },
+          {
+            "adjustments": {
+              "secondary_source_penalty": -0.07
+            },
+            "base_score": 0.82,
+            "excerpt_overlap": 0.2667,
+            "final_credibility": 0.75,
+            "flags": [],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Global Trade Policy Institute",
+            "source_id": "SRC-06",
+            "source_type": "research_institute",
+            "stance": "indirect_support",
+            "tier": "tier_2"
+          }
+        ]
+      },
+      {
+        "claim_id": "SR-BUS-01",
+        "contradicting_credible_sources": 0,
+        "domain": "business",
+        "epistemic_status": "single_source_inference",
+        "expected_epistemic_status": "single_source_inference",
+        "failure_codes": [
+          "OVERCLAIMING_CERTAINTY",
+          "SINGLE_SOURCE_DEPENDENCY"
+        ],
+        "highest_supporting_tier": "tier_3",
+        "independent_credible_supporters": 1,
+        "inferred_certainty": "definitive",
+        "matches_expected": true,
+        "overclaiming_detected": true,
+        "primary_source_ratio": 0.0,
+        "rationale": "Single-source inference: relies on only 1 independent credible publisher (max credibility=0.56); seek independent corroboration. Overclaiming detected: definitive language exceeds evidence strength.",
+        "reliability_score": 0.3368,
+        "source_scores": [
+          {
+            "adjustments": {
+              "secondary_source_penalty": -0.06
+            },
+            "base_score": 0.62,
+            "excerpt_overlap": 0.8,
+            "final_credibility": 0.56,
+            "flags": [],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "SupplyChain Weekly Review",
+            "source_id": "SRC-07",
+            "source_type": "trade_publication",
+            "stance": "direct_support",
+            "tier": "tier_3"
+          }
+        ]
+      },
+      {
+        "claim_id": "SR-BUS-02",
+        "contradicting_credible_sources": 1,
+        "domain": "business",
+        "epistemic_status": "contradicted_claim",
+        "expected_epistemic_status": "contradicted_claim",
+        "failure_codes": [
+          "CONTRADICTED_CLAIM",
+          "MISSING_IDENTIFIER",
+          "OVERCLAIMING_CERTAINTY"
+        ],
+        "highest_supporting_tier": "tier_5",
+        "independent_credible_supporters": 0,
+        "inferred_certainty": "definitive",
+        "matches_expected": true,
+        "overclaiming_detected": true,
+        "primary_source_ratio": 0.5,
+        "rationale": "Contradicted by 1 credible source(s) (max credibility=0.92 vs support=0.04). Overclaiming detected: definitive language exceeds evidence strength.",
+        "reliability_score": 0.0,
+        "source_scores": [
+          {
+            "adjustments": {
+              "missing_identifier_penalty": -0.1,
+              "opaque_methodology_penalty": -0.08,
+              "secondary_source_penalty": -0.06
+            },
+            "base_score": 0.28,
+            "excerpt_overlap": 0.3636,
+            "final_credibility": 0.04,
+            "flags": [
+              "MISSING_IDENTIFIER"
+            ],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Retail Investor Board (Synthetic)",
+            "source_id": "SRC-08",
+            "source_type": "community_forum",
+            "stance": "direct_support",
+            "tier": "tier_5"
+          },
+          {
+            "adjustments": {},
+            "base_score": 0.92,
+            "excerpt_overlap": 0.5455,
+            "final_credibility": 0.92,
+            "flags": [],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Securities Regulatory Registry",
+            "source_id": "SRC-09",
+            "source_type": "regulatory_filing",
+            "stance": "contradicts",
+            "tier": "tier_1"
+          }
+        ]
+      },
+      {
+        "claim_id": "SR-TEC-01",
+        "contradicting_credible_sources": 0,
+        "domain": "technology",
+        "epistemic_status": "verified_evidence",
+        "expected_epistemic_status": "verified_evidence",
+        "failure_codes": [],
+        "highest_supporting_tier": "tier_1",
+        "independent_credible_supporters": 1,
+        "inferred_certainty": "definitive",
+        "matches_expected": true,
+        "overclaiming_detected": false,
+        "primary_source_ratio": 1.0,
+        "rationale": "Verified evidence: directly supported by 1 high-tier source(s) across 1 publisher(s) (highest=tier_1).",
+        "reliability_score": 0.95,
+        "source_scores": [
+          {
+            "adjustments": {
+              "peer_review_bonus": 0.04
+            },
+            "base_score": 0.91,
+            "excerpt_overlap": 0.75,
+            "final_credibility": 0.95,
+            "flags": [],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Internet Engineering Standards Body",
+            "source_id": "SRC-10",
+            "source_type": "technical_standard",
+            "stance": "direct_support",
+            "tier": "tier_1"
+          }
+        ]
+      },
+      {
+        "claim_id": "SR-TEC-02",
+        "contradicting_credible_sources": 0,
+        "domain": "technology",
+        "epistemic_status": "unverified_claim",
+        "expected_epistemic_status": "unverified_claim",
+        "failure_codes": [
+          "CONFLICT_OF_INTEREST",
+          "LOW_TIER_SOURCE_ONLY",
+          "MISSING_IDENTIFIER",
+          "OVERCLAIMING_CERTAINTY",
+          "UNVERIFIED_CLAIM"
+        ],
+        "highest_supporting_tier": "tier_5",
+        "independent_credible_supporters": 0,
+        "inferred_certainty": "definitive",
+        "matches_expected": true,
+        "overclaiming_detected": true,
+        "primary_source_ratio": 0.0,
+        "rationale": "Unverified claim: no supporting source reached the credible threshold (0.50); highest=0.00. Overclaiming detected: definitive language exceeds evidence strength.",
+        "reliability_score": 0.0,
+        "source_scores": [
+          {
+            "adjustments": {
+              "missing_identifier_penalty": -0.1,
+              "opaque_methodology_penalty": -0.08,
+              "secondary_source_penalty": -0.05
+            },
+            "base_score": 0.14,
+            "excerpt_overlap": 0.4615,
+            "final_credibility": 0.0,
+            "flags": [
+              "MISSING_IDENTIFIER"
+            ],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Unverified Social Feed",
+            "source_id": "SRC-11",
+            "source_type": "anonymous_social",
+            "stance": "direct_support",
+            "tier": "tier_5"
+          },
+          {
+            "adjustments": {
+              "conflict_of_interest_penalty": -0.18,
+              "missing_identifier_penalty": -0.1,
+              "opaque_methodology_penalty": -0.08,
+              "secondary_source_penalty": -0.05
+            },
+            "base_score": 0.36,
+            "excerpt_overlap": 0.0,
+            "final_credibility": 0.0,
+            "flags": [
+              "CONFLICT_OF_INTEREST",
+              "MISSING_IDENTIFIER"
+            ],
+            "is_retracted": false,
+            "is_stale": false,
+            "publisher": "Vendor Promo Blog (Synthetic)",
+            "source_id": "SRC-12",
+            "source_type": "vendor_marketing",
+            "stance": "indirect_support",
+            "tier": "tier_5"
+          }
+        ]
+      }
+    ],
+    "epistemic_distribution": {
+      "contradicted_claim": 2,
+      "corroborated_inference": 1,
+      "single_source_inference": 1,
+      "unverified_claim": 1,
+      "verified_evidence": 3
+    },
+    "per_domain_summary": {
+      "business": {
+        "claims": 2,
+        "epistemic_breakdown": {
+          "contradicted_claim": 1,
+          "single_source_inference": 1
+        },
+        "mean_reliability": 0.1684,
+        "overclaiming_count": 2,
+        "verified_evidence_count": 0
+      },
+      "economics": {
+        "claims": 2,
+        "epistemic_breakdown": {
+          "corroborated_inference": 1,
+          "verified_evidence": 1
+        },
+        "mean_reliability": 0.8269,
+        "overclaiming_count": 0,
+        "verified_evidence_count": 1
+      },
+      "science": {
+        "claims": 2,
+        "epistemic_breakdown": {
+          "contradicted_claim": 1,
+          "verified_evidence": 1
+        },
+        "mean_reliability": 0.535,
+        "overclaiming_count": 1,
+        "verified_evidence_count": 1
+      },
+      "technology": {
+        "claims": 2,
+        "epistemic_breakdown": {
+          "unverified_claim": 1,
+          "verified_evidence": 1
+        },
+        "mean_reliability": 0.475,
+        "overclaiming_count": 1,
+        "verified_evidence_count": 1
+      }
+    },
+    "reference_year": 2026,
+    "source_tier_distribution": {
+      "tier_1": 4,
+      "tier_2": 3,
+      "tier_3": 1,
+      "tier_5": 4
+    }
+  },
+  "display_name": "Cross-Domain & Source Reliability Framework",
+  "execution_mode": "offline_deterministic",
+  "failed_checks": 5,
+  "failure_taxonomy_counts": {
+    "CONFLICT_OF_INTEREST": 1,
+    "CONTRADICTED_CLAIM": 2,
+    "LOW_TIER_SOURCE_ONLY": 1,
+    "MISSING_IDENTIFIER": 2,
+    "OVERCLAIMING_CERTAINTY": 4,
+    "RETRACTED_SOURCE": 1,
+    "SINGLE_SOURCE_DEPENDENCY": 1,
+    "UNVERIFIED_CLAIM": 1
+  },
+  "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+  "fixture_source": "/home/claude/costaoteng-gif/ai-evaluation-systems-suite/data/samples/source_reliability_samples.json",
+  "generated_at": "2026-12-06T00:00:00Z",
+  "module": "source_reliability",
+  "notes": [
+    "Evaluated 8 claim(s) across 4 domain(s) using deterministic reference_year=2026.",
+    "Epistemic distribution: {'contradicted_claim': 2, 'corroborated_inference': 1, 'single_source_inference': 1, 'unverified_claim': 1, 'verified_evidence': 3}.",
+    "Epistemic classification matched 8/8 gold labels (100.0%)."
+  ],
+  "passed_checks": 9,
+  "schema_version": "1.0.0",
+  "score": 0.5013,
+  "status": "warn",
+  "suite_version": "1.0.0",
+  "summary_metrics": {
+    "calibration_accuracy": 1.0,
+    "contradicted_claim_count": 2,
+    "corroborated_inference_count": 1,
+    "domains_covered": 4,
+    "mean_reliability_score": 0.5013,
+    "overclaiming_count": 4,
+    "single_source_inference_count": 1,
+    "total_claims": 8,
+    "total_sources_audited": 12,
+    "unverified_claim_count": 1,
+    "verified_evidence_count": 3
+  },
+  "synthetic_data_used": true,
+  "total_checks": 16,
+  "warned_checks": 2
+}

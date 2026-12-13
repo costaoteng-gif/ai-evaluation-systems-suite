@@ -1,0 +1,1162 @@
+{
+  "checks": [
+    {
+      "check_id": "PROP-CLARITY",
+      "failure_codes": [],
+      "item_id": "PROP-001",
+      "message": "clarity: 4.78/5.00 (95.6%) \u2014 meets rubric bar.",
+      "metadata": {
+        "readiness": "ready_for_submission",
+        "score_out_of_5": 4.78,
+        "vendor_name": "Keystone Analytics Partners (Synthetic)"
+      },
+      "score": 0.956,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PROP-COMPLETENESS",
+      "failure_codes": [],
+      "item_id": "PROP-001",
+      "message": "completeness: 5.00/5.00 (100.0%) \u2014 meets rubric bar.",
+      "metadata": {
+        "readiness": "ready_for_submission",
+        "score_out_of_5": 5.0,
+        "vendor_name": "Keystone Analytics Partners (Synthetic)"
+      },
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PROP-STRUCTURE",
+      "failure_codes": [],
+      "item_id": "PROP-001",
+      "message": "structure: 5.00/5.00 (100.0%) \u2014 meets rubric bar.",
+      "metadata": {
+        "readiness": "ready_for_submission",
+        "score_out_of_5": 5.0,
+        "vendor_name": "Keystone Analytics Partners (Synthetic)"
+      },
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PROP-ALIGNMENT",
+      "failure_codes": [],
+      "item_id": "PROP-001",
+      "message": "rfp_alignment: 4.72/5.00 (94.3%) \u2014 meets rubric bar.",
+      "metadata": {
+        "readiness": "ready_for_submission",
+        "score_out_of_5": 4.72,
+        "vendor_name": "Keystone Analytics Partners (Synthetic)"
+      },
+      "score": 0.9433,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PROP-CLARITY",
+      "failure_codes": [],
+      "item_id": "PROP-002",
+      "message": "clarity: 4.76/5.00 (95.1%) \u2014 meets rubric bar.",
+      "metadata": {
+        "readiness": "minor_revisions",
+        "score_out_of_5": 4.76,
+        "vendor_name": "Harborview Systems (Synthetic)"
+      },
+      "score": 0.9511,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PROP-COMPLETENESS",
+      "failure_codes": [
+        "THIN_SECTION"
+      ],
+      "item_id": "PROP-002",
+      "message": "completeness: 4.62/5.00 (92.4%) \u2014 gaps: Thin section(s) below 25 words: risk_mitigation, success_metrics.",
+      "metadata": {
+        "readiness": "minor_revisions",
+        "score_out_of_5": 4.62,
+        "vendor_name": "Harborview Systems (Synthetic)"
+      },
+      "score": 0.9244,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "PROP-STRUCTURE",
+      "failure_codes": [],
+      "item_id": "PROP-002",
+      "message": "structure: 4.75/5.00 (95.0%) \u2014 meets rubric bar.",
+      "metadata": {
+        "readiness": "minor_revisions",
+        "score_out_of_5": 4.75,
+        "vendor_name": "Harborview Systems (Synthetic)"
+      },
+      "score": 0.95,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "PROP-ALIGNMENT",
+      "failure_codes": [],
+      "item_id": "PROP-002",
+      "message": "rfp_alignment: 3.71/5.00 (74.3%) \u2014 meets rubric bar.",
+      "metadata": {
+        "readiness": "minor_revisions",
+        "score_out_of_5": 3.71,
+        "vendor_name": "Harborview Systems (Synthetic)"
+      },
+      "score": 0.7426,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "PROP-CLARITY",
+      "failure_codes": [
+        "HIGH_BUZZWORD_DENSITY",
+        "LOW_CLARITY",
+        "UNRESOLVED_PLACEHOLDER"
+      ],
+      "item_id": "PROP-003",
+      "message": "clarity: 1.32/5.00 (26.4%) \u2014 gaps: High vague buzzword density (13 hit(s): best-in-class, cutting-edge, disruptive innovation, game-changing, holistic approach).; Unresolved placeholder text detected: ['TBD', 'TODO', '[CLIENT NAME]', '[INSERT PRICE]'].",
+      "metadata": {
+        "readiness": "do_not_submit",
+        "score_out_of_5": 1.32,
+        "vendor_name": "BuzzStack Labs (Synthetic)"
+      },
+      "score": 0.2636,
+      "severity": "critical",
+      "status": "fail"
+    },
+    {
+      "check_id": "PROP-COMPLETENESS",
+      "failure_codes": [
+        "MISSING_REQUIRED_SECTION",
+        "THIN_SECTION"
+      ],
+      "item_id": "PROP-003",
+      "message": "completeness: 1.29/5.00 (25.8%) \u2014 gaps: Missing 6 required section(s): problem_understanding, deliverables, timeline, team_governance, risk_mitigation, success_metrics.; Thin section(s) below 25 words: executive_summary, pricing_budget.",
+      "metadata": {
+        "readiness": "do_not_submit",
+        "score_out_of_5": 1.29,
+        "vendor_name": "BuzzStack Labs (Synthetic)"
+      },
+      "score": 0.2578,
+      "severity": "high",
+      "status": "fail"
+    },
+    {
+      "check_id": "PROP-STRUCTURE",
+      "failure_codes": [
+        "MISSING_STRUCTURED_ARTIFACTS",
+        "POOR_SECTION_ORDER",
+        "UNBALANCED_SECTIONS"
+      ],
+      "item_id": "PROP-003",
+      "message": "structure: 0.98/5.00 (19.7%) \u2014 gaps: Does not open with the Executive Summary.; Section ordering diverges from logical RFP sequence (concordance=0.33).; Lacks scannable formatting artifacts (bulleted lists, numbered phases, or summary tables).; Unbalanced section distribution (largest section holds 59% of words).",
+      "metadata": {
+        "readiness": "do_not_submit",
+        "score_out_of_5": 0.98,
+        "vendor_name": "BuzzStack Labs (Synthetic)"
+      },
+      "score": 0.1967,
+      "severity": "high",
+      "status": "fail"
+    },
+    {
+      "check_id": "PROP-ALIGNMENT",
+      "failure_codes": [
+        "BUDGET_CAP_EXCEEDED",
+        "MISSING_MUST_HAVE_REQUIREMENT",
+        "MISSING_REQUIREMENT_QUANTIFICATION",
+        "TIMELINE_EXCEEDED"
+      ],
+      "item_id": "PROP-003",
+      "message": "rfp_alignment: 0.00/5.00 (0.0%) \u2014 gaps: Must-have requirement gaps: 4 missing, 0 partial.; Proposed budget exceeds the client RFP ceiling.; Proposed delivery schedule exceeds the client deadline.",
+      "metadata": {
+        "readiness": "do_not_submit",
+        "score_out_of_5": 0.0,
+        "vendor_name": "BuzzStack Labs (Synthetic)"
+      },
+      "score": 0.0,
+      "severity": "critical",
+      "status": "fail"
+    }
+  ],
+  "details": {
+    "proposal_results": [
+      {
+        "budget_compliant": true,
+        "buzzwords_found": [],
+        "dimensions": [
+          {
+            "dimension": "clarity",
+            "gaps": [],
+            "normalized_score": 0.956,
+            "score_out_of_5": 4.78,
+            "signals": {
+              "avg_sentence_words": 11.18,
+              "buzzword_hits": 0,
+              "flesch_reading_ease": 24.36,
+              "numbers_per_100_words": 14.02,
+              "numeric_mentions": 69,
+              "placeholder_count": 0
+            },
+            "strengths": [
+              "Well-paced sentences (avg 11.2 words).",
+              "Strong quantitative specificity (69 numeric figures; 14.0/100 words)."
+            ],
+            "weight": 0.25
+          },
+          {
+            "dimension": "completeness",
+            "gaps": [],
+            "normalized_score": 1.0,
+            "score_out_of_5": 5.0,
+            "signals": {
+              "missing_sections": 0,
+              "present_required_sections": 9,
+              "required_sections": 9,
+              "thin_sections": 0,
+              "total_word_count": 492
+            },
+            "strengths": [
+              "All 9 required executive sections are present.",
+              "Every required section meets the >= 25-word substance floor."
+            ],
+            "weight": 0.25
+          },
+          {
+            "dimension": "structure",
+            "gaps": [],
+            "normalized_score": 1.0,
+            "score_out_of_5": 5.0,
+            "signals": {
+              "has_bullets": true,
+              "has_numbered_lists": true,
+              "has_tables": true,
+              "max_section_word_share": 0.1335,
+              "order_concordance": 1.0,
+              "starts_with_executive_summary": true
+            },
+            "strengths": [
+              "Opens cleanly with an Executive Summary.",
+              "Uses scannable formatting (bullets, numbered phases, tables)."
+            ],
+            "weight": 0.2
+          },
+          {
+            "dimension": "rfp_alignment",
+            "gaps": [],
+            "normalized_score": 0.9433,
+            "score_out_of_5": 4.72,
+            "signals": {
+              "budget_compliant": true,
+              "covered_requirements": 6,
+              "missing_must_haves": 0,
+              "partial_must_haves": 0,
+              "timeline_compliant": true,
+              "total_requirements": 6
+            },
+            "strengths": [
+              "All must-have RFP requirements are fully covered.",
+              "Proposed budget is within the client RFP ceiling.",
+              "Proposed delivery schedule meets the client deadline."
+            ],
+            "weight": 0.3
+          }
+        ],
+        "executive_summary": "Keystone Analytics Partners (Synthetic) \u2014 'Deterministic AI Evaluation & Governance Platform Proposal': 4.86/5.00 (97.2%), decision=ready_for_submission. Requirements covered: 6/6 (missing must-haves=0); revisions=0 (P0=0, P1=0).",
+        "expected_readiness": "ready_for_submission",
+        "failure_codes": [],
+        "matches_expected": true,
+        "missing_sections": [],
+        "normalized_score": 0.972,
+        "placeholders_found": [],
+        "proposal_id": "PROP-001",
+        "readiness": "ready_for_submission",
+        "revision_feedback": [],
+        "rfp_id": "RFP-2026-EVAL-01",
+        "thin_sections": [],
+        "timeline_compliant": true,
+        "title": "Deterministic AI Evaluation & Governance Platform Proposal",
+        "total_word_count": 492,
+        "traceability_matrix": [
+          {
+            "coverage_score": 0.9769,
+            "matched_keywords": [
+              "offline",
+              "reproducible",
+              "json",
+              "markdown"
+            ],
+            "matched_sections": [
+              "executive_summary",
+              "methodology"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in executive_summary, methodology.",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-01",
+            "status": "covered",
+            "title": "Offline Deterministic Evaluation"
+          },
+          {
+            "coverage_score": 0.9455,
+            "matched_keywords": [
+              "rag",
+              "citation",
+              "red-teaming",
+              "hallucination"
+            ],
+            "matched_sections": [
+              "problem_understanding",
+              "methodology",
+              "timeline",
+              "success_metrics"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in problem_understanding, methodology, timeline, success_metrics.",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-02",
+            "status": "covered",
+            "title": "RAG Groundedness & Red-Teaming"
+          },
+          {
+            "coverage_score": 0.9625,
+            "matched_keywords": [
+              "pii",
+              "redaction",
+              "rbac",
+              "audit"
+            ],
+            "matched_sections": [
+              "risk_mitigation"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in risk_mitigation.",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-03",
+            "status": "covered",
+            "title": "Security & Data Residency Controls"
+          },
+          {
+            "coverage_score": 0.9,
+            "matched_keywords": [
+              "sla",
+              "uptime",
+              "coverage"
+            ],
+            "matched_sections": [
+              "timeline",
+              "team_governance",
+              "success_metrics"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in timeline, team_governance, success_metrics.",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-04",
+            "status": "covered",
+            "title": "Quantified Performance & Quality SLAs"
+          },
+          {
+            "coverage_score": 0.9727,
+            "matched_keywords": [
+              "runbook",
+              "workshop",
+              "training"
+            ],
+            "matched_sections": [
+              "deliverables",
+              "timeline",
+              "pricing_budget"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in deliverables, timeline, pricing_budget.",
+            "priority": "should_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-05",
+            "status": "covered",
+            "title": "Knowledge Transfer & Training"
+          },
+          {
+            "coverage_score": 0.85,
+            "matched_keywords": [
+              "ci/cd",
+              "regression"
+            ],
+            "matched_sections": [
+              "deliverables",
+              "pricing_budget"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in deliverables, pricing_budget.",
+            "priority": "nice_to_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-06",
+            "status": "covered",
+            "title": "Optional CI/CD Webhook Dashboard"
+          }
+        ],
+        "vendor_name": "Keystone Analytics Partners (Synthetic)",
+        "weighted_score_out_of_5": 4.86
+      },
+      {
+        "budget_compliant": true,
+        "buzzwords_found": [],
+        "dimensions": [
+          {
+            "dimension": "clarity",
+            "gaps": [],
+            "normalized_score": 0.9511,
+            "score_out_of_5": 4.76,
+            "signals": {
+              "avg_sentence_words": 10.82,
+              "buzzword_hits": 0,
+              "flesch_reading_ease": 20.94,
+              "numbers_per_100_words": 8.58,
+              "numeric_mentions": 26,
+              "placeholder_count": 0
+            },
+            "strengths": [
+              "Well-paced sentences (avg 10.8 words).",
+              "Strong quantitative specificity (26 numeric figures; 8.6/100 words)."
+            ],
+            "weight": 0.25
+          },
+          {
+            "dimension": "completeness",
+            "gaps": [
+              "Thin section(s) below 25 words: risk_mitigation, success_metrics."
+            ],
+            "normalized_score": 0.9244,
+            "score_out_of_5": 4.62,
+            "signals": {
+              "missing_sections": 0,
+              "present_required_sections": 9,
+              "required_sections": 9,
+              "thin_sections": 2,
+              "total_word_count": 303
+            },
+            "strengths": [
+              "All 9 required executive sections are present."
+            ],
+            "weight": 0.25
+          },
+          {
+            "dimension": "structure",
+            "gaps": [],
+            "normalized_score": 0.95,
+            "score_out_of_5": 4.75,
+            "signals": {
+              "has_bullets": true,
+              "has_numbered_lists": true,
+              "has_tables": false,
+              "max_section_word_share": 0.1488,
+              "order_concordance": 1.0,
+              "starts_with_executive_summary": true
+            },
+            "strengths": [
+              "Opens cleanly with an Executive Summary.",
+              "Uses scannable formatting (bullets, numbered phases)."
+            ],
+            "weight": 0.2
+          },
+          {
+            "dimension": "rfp_alignment",
+            "gaps": [],
+            "normalized_score": 0.7426,
+            "score_out_of_5": 3.71,
+            "signals": {
+              "budget_compliant": true,
+              "covered_requirements": 4,
+              "missing_must_haves": 0,
+              "partial_must_haves": 0,
+              "timeline_compliant": true,
+              "total_requirements": 6
+            },
+            "strengths": [
+              "All must-have RFP requirements are fully covered.",
+              "Proposed budget is within the client RFP ceiling.",
+              "Proposed delivery schedule meets the client deadline."
+            ],
+            "weight": 0.3
+          }
+        ],
+        "executive_summary": "Harborview Systems (Synthetic) \u2014 'Meridian AI Evaluation Implementation Draft': 4.41/5.00 (88.2%), decision=minor_revisions. Requirements covered: 4/6 (missing must-haves=0); revisions=4 (P0=0, P1=0).",
+        "expected_readiness": "minor_revisions",
+        "failure_codes": [
+          "THIN_SECTION"
+        ],
+        "matches_expected": true,
+        "missing_sections": [],
+        "normalized_score": 0.8817,
+        "placeholders_found": [],
+        "proposal_id": "PROP-002",
+        "readiness": "minor_revisions",
+        "revision_feedback": [
+          {
+            "dimension": "completeness",
+            "issue": "Section 'risk_mitigation' is thin (13 words vs recommended >= 25).",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Expand 'Risk Mitigation' with concrete deliverables, owners, assumptions, and measurable outcomes.",
+            "req_id": null,
+            "target_section": "risk_mitigation"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Section 'success_metrics' is thin (20 words vs recommended >= 25).",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Expand 'Success Metrics' with concrete deliverables, owners, assumptions, and measurable outcomes.",
+            "req_id": null,
+            "target_section": "success_metrics"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Should-have requirement REQ-05 ('Knowledge Transfer & Training') is missing.",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Strengthen 'deliverables' to explicitly address 'Knowledge Transfer & Training' (runbook, workshop, training).",
+            "req_id": "REQ-05",
+            "target_section": "deliverables"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Optional differentiator REQ-06 ('Optional CI/CD Webhook Dashboard') is unaddressed.",
+            "priority": "P3_LOW",
+            "recommended_action": "Consider adding 'Optional CI/CD Webhook Dashboard' as an optional value-add in 'deliverables'.",
+            "req_id": "REQ-06",
+            "target_section": "deliverables"
+          }
+        ],
+        "rfp_id": "RFP-2026-EVAL-01",
+        "thin_sections": [
+          "risk_mitigation",
+          "success_metrics"
+        ],
+        "timeline_compliant": true,
+        "title": "Meridian AI Evaluation Implementation Draft",
+        "total_word_count": 303,
+        "traceability_matrix": [
+          {
+            "coverage_score": 0.9538,
+            "matched_keywords": [
+              "offline",
+              "reproducible",
+              "json",
+              "markdown"
+            ],
+            "matched_sections": [
+              "executive_summary",
+              "methodology",
+              "success_metrics"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in executive_summary, methodology, success_metrics.",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-01",
+            "status": "covered",
+            "title": "Offline Deterministic Evaluation"
+          },
+          {
+            "coverage_score": 0.9455,
+            "matched_keywords": [
+              "rag",
+              "citation",
+              "red-teaming",
+              "hallucination"
+            ],
+            "matched_sections": [
+              "methodology"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in methodology.",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-02",
+            "status": "covered",
+            "title": "RAG Groundedness & Red-Teaming"
+          },
+          {
+            "coverage_score": 0.925,
+            "matched_keywords": [
+              "pii",
+              "redaction",
+              "rbac",
+              "audit"
+            ],
+            "matched_sections": [
+              "risk_mitigation"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in risk_mitigation.",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-03",
+            "status": "covered",
+            "title": "Security & Data Residency Controls"
+          },
+          {
+            "coverage_score": 0.82,
+            "matched_keywords": [
+              "sla",
+              "uptime",
+              "coverage"
+            ],
+            "matched_sections": [
+              "success_metrics"
+            ],
+            "missing_keywords": [],
+            "notes": "Addressed in success_metrics.",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-04",
+            "status": "covered",
+            "title": "Quantified Performance & Quality SLAs"
+          },
+          {
+            "coverage_score": 0.0818,
+            "matched_keywords": [],
+            "matched_sections": [],
+            "missing_keywords": [
+              "runbook",
+              "workshop",
+              "training"
+            ],
+            "notes": "Not addressed; missing keywords: ['runbook', 'workshop', 'training'].",
+            "priority": "should_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-05",
+            "status": "missing",
+            "title": "Knowledge Transfer & Training"
+          },
+          {
+            "coverage_score": 0.0429,
+            "matched_keywords": [],
+            "matched_sections": [],
+            "missing_keywords": [
+              "ci/cd",
+              "regression"
+            ],
+            "notes": "Not addressed; missing keywords: ['ci/cd', 'regression'].",
+            "priority": "nice_to_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-06",
+            "status": "missing",
+            "title": "Optional CI/CD Webhook Dashboard"
+          }
+        ],
+        "vendor_name": "Harborview Systems (Synthetic)",
+        "weighted_score_out_of_5": 4.41
+      },
+      {
+        "budget_compliant": false,
+        "buzzwords_found": [
+          "best-in-class",
+          "cutting-edge",
+          "disruptive innovation",
+          "game-changing",
+          "holistic approach",
+          "move the needle",
+          "next-generation",
+          "paradigm shift",
+          "revolutionary",
+          "seamlessly",
+          "synergy",
+          "thought leadership",
+          "world-class"
+        ],
+        "dimensions": [
+          {
+            "dimension": "clarity",
+            "gaps": [
+              "High vague buzzword density (13 hit(s): best-in-class, cutting-edge, disruptive innovation, game-changing, holistic approach).",
+              "Unresolved placeholder text detected: ['TBD', 'TODO', '[CLIENT NAME]', '[INSERT PRICE]']."
+            ],
+            "normalized_score": 0.2636,
+            "score_out_of_5": 1.32,
+            "signals": {
+              "avg_sentence_words": 9.67,
+              "buzzword_hits": 13,
+              "flesch_reading_ease": 52.33,
+              "numbers_per_100_words": 2.3,
+              "numeric_mentions": 2,
+              "placeholder_count": 4
+            },
+            "strengths": [
+              "Well-paced sentences (avg 9.7 words).",
+              "Strong quantitative specificity (2 numeric figures; 2.3/100 words)."
+            ],
+            "weight": 0.25
+          },
+          {
+            "dimension": "completeness",
+            "gaps": [
+              "Missing 6 required section(s): problem_understanding, deliverables, timeline, team_governance, risk_mitigation, success_metrics.",
+              "Thin section(s) below 25 words: executive_summary, pricing_budget."
+            ],
+            "normalized_score": 0.2578,
+            "score_out_of_5": 1.29,
+            "signals": {
+              "missing_sections": 6,
+              "present_required_sections": 3,
+              "required_sections": 9,
+              "thin_sections": 2,
+              "total_word_count": 87
+            },
+            "strengths": [],
+            "weight": 0.25
+          },
+          {
+            "dimension": "structure",
+            "gaps": [
+              "Does not open with the Executive Summary.",
+              "Section ordering diverges from logical RFP sequence (concordance=0.33).",
+              "Lacks scannable formatting artifacts (bulleted lists, numbered phases, or summary tables).",
+              "Unbalanced section distribution (largest section holds 59% of words)."
+            ],
+            "normalized_score": 0.1967,
+            "score_out_of_5": 0.98,
+            "signals": {
+              "has_bullets": false,
+              "has_numbered_lists": false,
+              "has_tables": false,
+              "max_section_word_share": 0.5875,
+              "order_concordance": 0.3333,
+              "starts_with_executive_summary": false
+            },
+            "strengths": [],
+            "weight": 0.2
+          },
+          {
+            "dimension": "rfp_alignment",
+            "gaps": [
+              "Must-have requirement gaps: 4 missing, 0 partial.",
+              "Proposed budget exceeds the client RFP ceiling.",
+              "Proposed delivery schedule exceeds the client deadline."
+            ],
+            "normalized_score": 0.0,
+            "score_out_of_5": 0.0,
+            "signals": {
+              "budget_compliant": false,
+              "covered_requirements": 0,
+              "missing_must_haves": 4,
+              "partial_must_haves": 0,
+              "timeline_compliant": false,
+              "total_requirements": 6
+            },
+            "strengths": [],
+            "weight": 0.3
+          }
+        ],
+        "executive_summary": "BuzzStack Labs (Synthetic) \u2014 'Next-Gen AI Synergy Pitch (Incomplete Draft)': 0.85/5.00 (17.0%), decision=do_not_submit. Requirements covered: 0/6 (missing must-haves=4); revisions=23 (P0=9, P1=6).",
+        "expected_readiness": "do_not_submit",
+        "failure_codes": [
+          "BUDGET_CAP_EXCEEDED",
+          "HIGH_BUZZWORD_DENSITY",
+          "LOW_CLARITY",
+          "MISSING_MUST_HAVE_REQUIREMENT",
+          "MISSING_REQUIRED_SECTION",
+          "MISSING_REQUIREMENT_QUANTIFICATION",
+          "MISSING_STRUCTURED_ARTIFACTS",
+          "POOR_SECTION_ORDER",
+          "THIN_SECTION",
+          "TIMELINE_EXCEEDED",
+          "UNBALANCED_SECTIONS",
+          "UNRESOLVED_PLACEHOLDER"
+        ],
+        "matches_expected": true,
+        "missing_sections": [
+          "problem_understanding",
+          "deliverables",
+          "timeline",
+          "team_governance",
+          "risk_mitigation",
+          "success_metrics"
+        ],
+        "normalized_score": 0.1697,
+        "placeholders_found": [
+          "TBD",
+          "TODO",
+          "[CLIENT NAME]",
+          "[INSERT PRICE]"
+        ],
+        "proposal_id": "PROP-003",
+        "readiness": "do_not_submit",
+        "revision_feedback": [
+          {
+            "dimension": "clarity",
+            "issue": "Unresolved placeholder(s) remain: TBD.",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Replace every placeholder with finalized client-specific figures or remove before submission.",
+            "req_id": null,
+            "target_section": "executive_summary"
+          },
+          {
+            "dimension": "clarity",
+            "issue": "Unresolved placeholder(s) remain: TBD, [CLIENT NAME].",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Replace every placeholder with finalized client-specific figures or remove before submission.",
+            "req_id": null,
+            "target_section": "methodology"
+          },
+          {
+            "dimension": "clarity",
+            "issue": "Unresolved placeholder(s) remain: TODO, [INSERT PRICE].",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Replace every placeholder with finalized client-specific figures or remove before submission.",
+            "req_id": null,
+            "target_section": "pricing_budget"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Required RFP section 'timeline' is completely missing.",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Add a dedicated 'Timeline' section with at least 25 substantive words addressing client expectations.",
+            "req_id": null,
+            "target_section": "timeline"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Must-have RFP requirement REQ-01 ('Offline Deterministic Evaluation') is MISSING.",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Explicitly address 'Evaluation suite must run offline with zero external API keys and reproducible JSON/Markdown reports.' in 'methodology', covering: reproducible, json, markdown.",
+            "req_id": "REQ-01",
+            "target_section": "methodology"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Must-have RFP requirement REQ-02 ('RAG Groundedness & Red-Teaming') is MISSING.",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Explicitly address 'Include automated RAG claim verification, citation auditing, and adversarial red-teaming.' in 'methodology', covering: rag, citation, red-teaming, hallucination.",
+            "req_id": "REQ-02",
+            "target_section": "methodology"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Proposed budget ($310,000) exceeds RFP cap ($240,000) by $70,000.",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Descope optional items or re-phase milestones to fit within the client budget ceiling.",
+            "req_id": null,
+            "target_section": "pricing_budget"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Must-have RFP requirement REQ-03 ('Security & Data Residency Controls') is MISSING.",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Explicitly address 'Ensure PII redaction, role-based access control (RBAC), and SOC 2 aligned audit trails.' in 'risk_mitigation', covering: pii, redaction, rbac, audit.",
+            "req_id": "REQ-03",
+            "target_section": "risk_mitigation"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Must-have RFP requirement REQ-04 ('Quantified Performance & Quality SLAs') is MISSING.",
+            "priority": "P0_BLOCKER",
+            "recommended_action": "Explicitly address 'Commit to measurable SLA targets for uptime, defect detection recall, and test pass coverage.' in 'success_metrics', covering: sla, uptime, coverage.",
+            "req_id": "REQ-04",
+            "target_section": "success_metrics"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Required RFP section 'deliverables' is completely missing.",
+            "priority": "P1_HIGH",
+            "recommended_action": "Add a dedicated 'Deliverables' section with at least 25 substantive words addressing client expectations.",
+            "req_id": null,
+            "target_section": "deliverables"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Required RFP section 'problem_understanding' is completely missing.",
+            "priority": "P1_HIGH",
+            "recommended_action": "Add a dedicated 'Problem Understanding' section with at least 25 substantive words addressing client expectations.",
+            "req_id": null,
+            "target_section": "problem_understanding"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Required RFP section 'risk_mitigation' is completely missing.",
+            "priority": "P1_HIGH",
+            "recommended_action": "Add a dedicated 'Risk Mitigation' section with at least 25 substantive words addressing client expectations.",
+            "req_id": null,
+            "target_section": "risk_mitigation"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Required RFP section 'success_metrics' is completely missing.",
+            "priority": "P1_HIGH",
+            "recommended_action": "Add a dedicated 'Success Metrics' section with at least 25 substantive words addressing client expectations.",
+            "req_id": null,
+            "target_section": "success_metrics"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Required RFP section 'team_governance' is completely missing.",
+            "priority": "P1_HIGH",
+            "recommended_action": "Add a dedicated 'Team Governance' section with at least 25 substantive words addressing client expectations.",
+            "req_id": null,
+            "target_section": "team_governance"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Proposed duration (22 weeks) exceeds RFP maximum (16 weeks) by 6 week(s).",
+            "priority": "P1_HIGH",
+            "recommended_action": "Parallelize workstreams or adjust Phase 1 MVP cutoff to meet the target deadline.",
+            "req_id": null,
+            "target_section": "timeline"
+          },
+          {
+            "dimension": "clarity",
+            "issue": "Contains vague buzzwords (best-in-class, cutting-edge, disruptive innovation, game-changing, holistic approach) reducing executive credibility.",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Replace generic adjectives with verifiable evidence, tools, owners, and expected deltas.",
+            "req_id": null,
+            "target_section": "document_wide"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Section 'executive_summary' is thin (11 words vs recommended >= 25).",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Expand 'Executive Summary' with concrete deliverables, owners, assumptions, and measurable outcomes.",
+            "req_id": null,
+            "target_section": "executive_summary"
+          },
+          {
+            "dimension": "completeness",
+            "issue": "Section 'pricing_budget' is thin (22 words vs recommended >= 25).",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Expand 'Pricing Budget' with concrete deliverables, owners, assumptions, and measurable outcomes.",
+            "req_id": null,
+            "target_section": "pricing_budget"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Should-have requirement REQ-05 ('Knowledge Transfer & Training') is missing.",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Strengthen 'deliverables' to explicitly address 'Knowledge Transfer & Training' (runbook, workshop, training).",
+            "req_id": "REQ-05",
+            "target_section": "deliverables"
+          },
+          {
+            "dimension": "structure",
+            "issue": "Proposal does not lead with an Executive Summary section.",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Move or add a concise Executive Summary as Section 1 summarizing scope, value, timeline, and investment.",
+            "req_id": null,
+            "target_section": "executive_summary"
+          },
+          {
+            "dimension": "structure",
+            "issue": "Dense narrative lacks bullets, numbered phases, or tables.",
+            "priority": "P2_MEDIUM",
+            "recommended_action": "Add milestone/pricing Markdown tables and bulleted deliverable checklists for executive scannability.",
+            "req_id": null,
+            "target_section": "timeline"
+          },
+          {
+            "dimension": "rfp_alignment",
+            "issue": "Optional differentiator REQ-06 ('Optional CI/CD Webhook Dashboard') is unaddressed.",
+            "priority": "P3_LOW",
+            "recommended_action": "Consider adding 'Optional CI/CD Webhook Dashboard' as an optional value-add in 'deliverables'.",
+            "req_id": "REQ-06",
+            "target_section": "deliverables"
+          },
+          {
+            "dimension": "structure",
+            "issue": "Logical section order concordance is 0.33.",
+            "priority": "P3_LOW",
+            "recommended_action": "Reorder sections to follow canonical flow: executive_summary, problem_understanding, methodology, deliverables, timeline, team_governance, risk_mitigation, pricing_budget, success_metrics.",
+            "req_id": null,
+            "target_section": "document_wide"
+          }
+        ],
+        "rfp_id": "RFP-2026-EVAL-01",
+        "thin_sections": [
+          "executive_summary",
+          "pricing_budget"
+        ],
+        "timeline_compliant": false,
+        "title": "Next-Gen AI Synergy Pitch (Incomplete Draft)",
+        "total_word_count": 87,
+        "traceability_matrix": [
+          {
+            "coverage_score": 0.2212,
+            "matched_keywords": [
+              "offline"
+            ],
+            "matched_sections": [],
+            "missing_keywords": [
+              "reproducible",
+              "json",
+              "markdown"
+            ],
+            "notes": "Not addressed; missing keywords: ['reproducible', 'json', 'markdown'].",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-01",
+            "status": "missing",
+            "title": "Offline Deterministic Evaluation"
+          },
+          {
+            "coverage_score": 0.0273,
+            "matched_keywords": [],
+            "matched_sections": [],
+            "missing_keywords": [
+              "rag",
+              "citation",
+              "red-teaming",
+              "hallucination"
+            ],
+            "notes": "Not addressed; missing keywords: ['rag', 'citation', 'red-teaming', 'hallucination'].",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-02",
+            "status": "missing",
+            "title": "RAG Groundedness & Red-Teaming"
+          },
+          {
+            "coverage_score": 0.0,
+            "matched_keywords": [],
+            "matched_sections": [],
+            "missing_keywords": [
+              "pii",
+              "redaction",
+              "rbac",
+              "audit"
+            ],
+            "notes": "Not addressed; missing keywords: ['pii', 'redaction', 'rbac', 'audit'].",
+            "priority": "must_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-03",
+            "status": "missing",
+            "title": "Security & Data Residency Controls"
+          },
+          {
+            "coverage_score": 0.0,
+            "matched_keywords": [],
+            "matched_sections": [],
+            "missing_keywords": [
+              "sla",
+              "uptime",
+              "coverage"
+            ],
+            "notes": "Not addressed; missing keywords: ['sla', 'uptime', 'coverage'].",
+            "priority": "must_have",
+            "quantification_satisfied": false,
+            "req_id": "REQ-04",
+            "status": "missing",
+            "title": "Quantified Performance & Quality SLAs"
+          },
+          {
+            "coverage_score": 0.0,
+            "matched_keywords": [],
+            "matched_sections": [],
+            "missing_keywords": [
+              "runbook",
+              "workshop",
+              "training"
+            ],
+            "notes": "Not addressed; missing keywords: ['runbook', 'workshop', 'training'].",
+            "priority": "should_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-05",
+            "status": "missing",
+            "title": "Knowledge Transfer & Training"
+          },
+          {
+            "coverage_score": 0.0,
+            "matched_keywords": [],
+            "matched_sections": [],
+            "missing_keywords": [
+              "ci/cd",
+              "regression"
+            ],
+            "notes": "Not addressed; missing keywords: ['ci/cd', 'regression'].",
+            "priority": "nice_to_have",
+            "quantification_satisfied": true,
+            "req_id": "REQ-06",
+            "status": "missing",
+            "title": "Optional CI/CD Webhook Dashboard"
+          }
+        ],
+        "vendor_name": "BuzzStack Labs (Synthetic)",
+        "weighted_score_out_of_5": 0.85
+      }
+    ],
+    "ranking": [
+      {
+        "proposal_id": "PROP-001",
+        "readiness": "ready_for_submission",
+        "score_out_of_5": 4.86,
+        "vendor_name": "Keystone Analytics Partners (Synthetic)"
+      },
+      {
+        "proposal_id": "PROP-002",
+        "readiness": "minor_revisions",
+        "score_out_of_5": 4.41,
+        "vendor_name": "Harborview Systems (Synthetic)"
+      },
+      {
+        "proposal_id": "PROP-003",
+        "readiness": "do_not_submit",
+        "score_out_of_5": 0.85,
+        "vendor_name": "BuzzStack Labs (Synthetic)"
+      }
+    ]
+  },
+  "display_name": "Structured Proposal & Executive Deliverable Rubric Evaluator",
+  "execution_mode": "offline_deterministic",
+  "failed_checks": 4,
+  "failure_taxonomy_counts": {
+    "BUDGET_CAP_EXCEEDED": 1,
+    "HIGH_BUZZWORD_DENSITY": 1,
+    "LOW_CLARITY": 1,
+    "MISSING_MUST_HAVE_REQUIREMENT": 1,
+    "MISSING_REQUIRED_SECTION": 1,
+    "MISSING_REQUIREMENT_QUANTIFICATION": 1,
+    "MISSING_STRUCTURED_ARTIFACTS": 1,
+    "POOR_SECTION_ORDER": 1,
+    "THIN_SECTION": 2,
+    "TIMELINE_EXCEEDED": 1,
+    "UNBALANCED_SECTIONS": 1,
+    "UNRESOLVED_PLACEHOLDER": 1
+  },
+  "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+  "fixture_source": "/home/claude/costaoteng-gif/ai-evaluation-systems-suite/data/samples/proposal_rubric_samples.json",
+  "generated_at": "2026-12-06T00:00:00Z",
+  "module": "proposal_rubric",
+  "notes": [
+    "Scored 3 proposal(s) across 1 RFP brief(s). Top-ranked: PROP-001 (Keystone Analytics Partners (Synthetic), 4.86/5.00, ready_for_submission).",
+    "Generated 27 prioritized revision item(s) including 9 P0 blocker(s).",
+    "Readiness gate calibration: 3/3 (100.0%)."
+  ],
+  "passed_checks": 6,
+  "schema_version": "1.0.0",
+  "score": 0.6745,
+  "status": "warn",
+  "suite_version": "1.0.0",
+  "summary_metrics": {
+    "calibration_accuracy": 1.0,
+    "do_not_submit_count": 1,
+    "major_revisions_count": 0,
+    "mean_normalized_score": 0.6745,
+    "mean_score_out_of_5": 3.37,
+    "minor_revisions_count": 1,
+    "p0_blocker_items": 9,
+    "ready_for_submission_count": 1,
+    "top_proposal_id": "PROP-001",
+    "total_proposals": 3,
+    "total_revision_items": 27,
+    "total_rfps": 1
+  },
+  "synthetic_data_used": true,
+  "total_checks": 12,
+  "warned_checks": 2
+}

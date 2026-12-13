@@ -1,0 +1,796 @@
+{
+  "checks": [
+    {
+      "check_id": "DQ-SCHEMA",
+      "failure_codes": [],
+      "item_id": "customers",
+      "message": "Schema contract check on 'customers' (6 rows, 7 cols).",
+      "metadata": {},
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "DQ-COMPLETENESS",
+      "failure_codes": [
+        "DQ-04_SENTINEL_NULL"
+      ],
+      "item_id": "customers",
+      "message": "Completeness=97.62% (1 missing/sentinel issue(s)).",
+      "metadata": {},
+      "score": 0.9762,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "DQ-VALIDITY",
+      "failure_codes": [
+        "DQ-06_FORMAT_VIOLATION"
+      ],
+      "item_id": "customers",
+      "message": "Validity=97.62% (1 type/format/enum/range violation(s)).",
+      "metadata": {},
+      "score": 0.9762,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "DQ-UNIQUENESS",
+      "failure_codes": [
+        "DQ-09_DUPLICATE_PRIMARY_KEY"
+      ],
+      "item_id": "customers",
+      "message": "Uniqueness=83.33% (pk_dup_groups=1, exact_dup_rows=0).",
+      "metadata": {},
+      "score": 0.8333,
+      "severity": "critical",
+      "status": "fail"
+    },
+    {
+      "check_id": "DQ-CONSISTENCY",
+      "failure_codes": [
+        "DQ-12_CASE_INCONSISTENCY",
+        "DQ-13_WHITESPACE_DEFECT"
+      ],
+      "item_id": "customers",
+      "message": "Consistency=92.86% (3 whitespace/case/cross-field issue(s)).",
+      "metadata": {},
+      "score": 0.9286,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "DQ-SCHEMA",
+      "failure_codes": [
+        "DQ-02_SCHEMA_UNEXPECTED_COLUMN"
+      ],
+      "item_id": "orders",
+      "message": "Schema contract check on 'orders' (8 rows, 8 cols).",
+      "metadata": {},
+      "score": 0.875,
+      "severity": "high",
+      "status": "fail"
+    },
+    {
+      "check_id": "DQ-COMPLETENESS",
+      "failure_codes": [],
+      "item_id": "orders",
+      "message": "Completeness=100.00% (0 missing/sentinel issue(s)).",
+      "metadata": {},
+      "score": 1.0,
+      "severity": "info",
+      "status": "pass"
+    },
+    {
+      "check_id": "DQ-VALIDITY",
+      "failure_codes": [
+        "DQ-06_FORMAT_VIOLATION",
+        "DQ-07_ENUM_VIOLATION",
+        "DQ-08_RANGE_VIOLATION"
+      ],
+      "item_id": "orders",
+      "message": "Validity=95.31% (3 type/format/enum/range violation(s)).",
+      "metadata": {},
+      "score": 0.9531,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "DQ-UNIQUENESS",
+      "failure_codes": [
+        "DQ-09_DUPLICATE_PRIMARY_KEY",
+        "DQ-11_DUPLICATE_COMPOSITE_KEY",
+        "DQ-10_DUPLICATE_ROW"
+      ],
+      "item_id": "orders",
+      "message": "Uniqueness=75.00% (pk_dup_groups=1, exact_dup_rows=1).",
+      "metadata": {},
+      "score": 0.75,
+      "severity": "critical",
+      "status": "fail"
+    },
+    {
+      "check_id": "DQ-CONSISTENCY",
+      "failure_codes": [
+        "DQ-12_CASE_INCONSISTENCY",
+        "DQ-14_CROSS_FIELD_CONFLICT"
+      ],
+      "item_id": "orders",
+      "message": "Consistency=93.75% (4 whitespace/case/cross-field issue(s)).",
+      "metadata": {},
+      "score": 0.9375,
+      "severity": "medium",
+      "status": "warn"
+    },
+    {
+      "check_id": "DQ-INTEGRITY",
+      "failure_codes": [
+        "DQ-15_REFERENTIAL_INTEGRITY"
+      ],
+      "item_id": "orders",
+      "message": "Referential integrity=87.50% (1 orphan key(s)).",
+      "metadata": {},
+      "score": 0.875,
+      "severity": "critical",
+      "status": "fail"
+    },
+    {
+      "check_id": "DQ-SQL-INVARIANT",
+      "failure_codes": [
+        "DQ-16_SQL_INVARIANT_FAILURE"
+      ],
+      "item_id": "sql_completed_orders_have_ship_date",
+      "message": "Every completed order must record a non-null shipped_date. -> 1 violation(s) (limit 0).",
+      "metadata": {},
+      "score": 0.0,
+      "severity": "high",
+      "status": "fail"
+    },
+    {
+      "check_id": "DQ-SQL-INVARIANT",
+      "failure_codes": [
+        "DQ-16_SQL_INVARIANT_FAILURE"
+      ],
+      "item_id": "sql_positive_net_revenue",
+      "message": "Net order value (gross_amount_usd - discount_usd) must be strictly positive for non-cancelled orders. -> 2 violation(s) (limit 0).",
+      "metadata": {},
+      "score": 0.0,
+      "severity": "high",
+      "status": "fail"
+    }
+  ],
+  "details": {
+    "defect_mode_counts": {
+      "DQ-02_SCHEMA_UNEXPECTED_COLUMN": 1,
+      "DQ-04_SENTINEL_NULL": 1,
+      "DQ-06_FORMAT_VIOLATION": 2,
+      "DQ-07_ENUM_VIOLATION": 1,
+      "DQ-08_RANGE_VIOLATION": 1,
+      "DQ-09_DUPLICATE_PRIMARY_KEY": 2,
+      "DQ-10_DUPLICATE_ROW": 1,
+      "DQ-11_DUPLICATE_COMPOSITE_KEY": 1,
+      "DQ-12_CASE_INCONSISTENCY": 3,
+      "DQ-13_WHITESPACE_DEFECT": 1,
+      "DQ-14_CROSS_FIELD_CONFLICT": 3,
+      "DQ-15_REFERENTIAL_INTEGRITY": 1,
+      "DQ-16_SQL_INVARIANT_FAILURE": 2
+    },
+    "defects": [
+      {
+        "column_name": "segment",
+        "defect_mode": "DQ-12_CASE_INCONSISTENCY",
+        "message": "Case inconsistency in 'segment': got 'midmarket', canonical value is 'MidMarket'.",
+        "observed_value": "midmarket",
+        "row_index": 2,
+        "severity": "low",
+        "table_name": "customers"
+      },
+      {
+        "column_name": "full_name",
+        "defect_mode": "DQ-13_WHITESPACE_DEFECT",
+        "message": "Surrounding whitespace detected in 'full_name'.",
+        "observed_value": "' Priya Nair '",
+        "row_index": 3,
+        "severity": "low",
+        "table_name": "customers"
+      },
+      {
+        "column_name": "email",
+        "defect_mode": "DQ-06_FORMAT_VIOLATION",
+        "message": "Malformed email address in 'email': 'priya.nair-at-example.com'.",
+        "observed_value": "priya.nair-at-example.com",
+        "row_index": 3,
+        "severity": "medium",
+        "table_name": "customers"
+      },
+      {
+        "column_name": "region",
+        "defect_mode": "DQ-04_SENTINEL_NULL",
+        "message": "Placeholder sentinel null 'N/A' found in column 'region'.",
+        "observed_value": "N/A",
+        "row_index": 4,
+        "severity": "high",
+        "table_name": "customers"
+      },
+      {
+        "column_name": "customer_id",
+        "defect_mode": "DQ-09_DUPLICATE_PRIMARY_KEY",
+        "message": "Duplicate primary key (customer_id='CUST-102') appears 2 times (rows [1, 2]).",
+        "observed_value": "customer_id='CUST-102'",
+        "row_index": 2,
+        "severity": "critical",
+        "table_name": "customers"
+      },
+      {
+        "column_name": "region",
+        "defect_mode": "DQ-12_CASE_INCONSISTENCY",
+        "message": "Mixed casing variants in 'region': Europe,europe.",
+        "observed_value": "Europe,europe",
+        "row_index": null,
+        "severity": "low",
+        "table_name": "customers"
+      },
+      {
+        "column_name": "order_date",
+        "defect_mode": "DQ-06_FORMAT_VIOLATION",
+        "message": "Invalid ISO date (YYYY-MM-DD) in 'order_date': '02/14/2026' (non-ISO alternate date format).",
+        "observed_value": "02/14/2026",
+        "row_index": 3,
+        "severity": "medium",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "currency",
+        "defect_mode": "DQ-12_CASE_INCONSISTENCY",
+        "message": "Currency code 'usd' in 'currency' should be uppercase ISO-4217.",
+        "observed_value": "usd",
+        "row_index": 3,
+        "severity": "low",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "gross_amount_usd",
+        "defect_mode": "DQ-08_RANGE_VIOLATION",
+        "message": "Value -250.0 in 'gross_amount_usd' below min_value 0.01.",
+        "observed_value": "-250.0",
+        "row_index": 5,
+        "severity": "high",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "status",
+        "defect_mode": "DQ-07_ENUM_VIOLATION",
+        "message": "Value 'in_transit' in 'status' not in allowed enum ['pending', 'completed', 'cancelled'].",
+        "observed_value": "in_transit",
+        "row_index": 5,
+        "severity": "medium",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "legacy_tag",
+        "defect_mode": "DQ-02_SCHEMA_UNEXPECTED_COLUMN",
+        "message": "Row 6 contains undeclared column 'legacy_tag'.",
+        "observed_value": "import_v1",
+        "row_index": 6,
+        "severity": "low",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "order_id",
+        "defect_mode": "DQ-09_DUPLICATE_PRIMARY_KEY",
+        "message": "Duplicate primary key (order_id='ORD-1002') appears 2 times (rows [1, 2]).",
+        "observed_value": "order_id='ORD-1002'",
+        "row_index": 2,
+        "severity": "critical",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "customer_id,order_date,gross_amount_usd",
+        "defect_mode": "DQ-11_DUPLICATE_COMPOSITE_KEY",
+        "message": "Duplicate composite key (customer_id='CUST-102', order_date='2026-01-15', gross_amount_usd=4200) across rows [1, 2].",
+        "observed_value": "customer_id='CUST-102', order_date='2026-01-15', gross_amount_usd=4200",
+        "row_index": 2,
+        "severity": "high",
+        "table_name": "orders"
+      },
+      {
+        "column_name": null,
+        "defect_mode": "DQ-10_DUPLICATE_ROW",
+        "message": "Exact full-row duplicate detected across rows [1, 2] (2 copies).",
+        "observed_value": null,
+        "row_index": 2,
+        "severity": "high",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "shipped_date,order_date",
+        "defect_mode": "DQ-14_CROSS_FIELD_CONFLICT",
+        "message": "Cross-field rule 'shipped_on_or_after_order' violated: expected shipped_date >= order_date, got '2026-03-18' vs '2026-03-20'.",
+        "observed_value": "2026-03-18 vs 2026-03-20",
+        "row_index": 4,
+        "severity": "high",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "discount_usd,gross_amount_usd",
+        "defect_mode": "DQ-14_CROSS_FIELD_CONFLICT",
+        "message": "Cross-field rule 'discount_lte_gross' violated: expected discount_usd <= gross_amount_usd, got 1750 vs 1500.",
+        "observed_value": "1750 vs 1500",
+        "row_index": 4,
+        "severity": "high",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "discount_usd,gross_amount_usd",
+        "defect_mode": "DQ-14_CROSS_FIELD_CONFLICT",
+        "message": "Cross-field rule 'discount_lte_gross' violated: expected discount_usd <= gross_amount_usd, got 0 vs -250.",
+        "observed_value": "0 vs -250",
+        "row_index": 5,
+        "severity": "high",
+        "table_name": "orders"
+      },
+      {
+        "column_name": "customer_id",
+        "defect_mode": "DQ-15_REFERENTIAL_INTEGRITY",
+        "message": "Orphaned foreign key orders.customer_id='CUST-999' has no match in customers.customer_id.",
+        "observed_value": "CUST-999",
+        "row_index": 5,
+        "severity": "critical",
+        "table_name": "orders"
+      },
+      {
+        "column_name": null,
+        "defect_mode": "DQ-16_SQL_INVARIANT_FAILURE",
+        "message": "Custom SQL invariant 'sql_completed_orders_have_ship_date' returned 1 violation row(s) (max allowed 0): Every completed order must record a non-null shipped_date.",
+        "observed_value": "1",
+        "row_index": null,
+        "severity": "high",
+        "table_name": "*sql_invariant*"
+      },
+      {
+        "column_name": null,
+        "defect_mode": "DQ-16_SQL_INVARIANT_FAILURE",
+        "message": "Custom SQL invariant 'sql_positive_net_revenue' returned 2 violation row(s) (max allowed 0): Net order value (gross_amount_usd - discount_usd) must be strictly positive for non-cancelled orders.",
+        "observed_value": "2",
+        "row_index": null,
+        "severity": "high",
+        "table_name": "*sql_invariant*"
+      }
+    ],
+    "sql_audit_log": [
+      {
+        "description": "Primary key uniqueness check on (customer_id)",
+        "passed": false,
+        "query_id": "customers_dup_pk",
+        "sample_rows": [
+          {
+            "customer_id": "CUST-102",
+            "dup_count": 2,
+            "row_indices": "1,2"
+          }
+        ],
+        "sql": "SELECT \"customer_id\", COUNT(*) AS dup_count, GROUP_CONCAT(_row_idx) AS row_indices FROM \"customers\" WHERE \"customer_id\" IS NOT NULL AND TRIM(CAST(\"customer_id\" AS TEXT)) != '' GROUP BY \"customer_id\" HAVING COUNT(*) > 1",
+        "table_name": "customers",
+        "violation_count": 1
+      },
+      {
+        "description": "Unique constraint check on 'email'",
+        "passed": true,
+        "query_id": "customers_unique_email",
+        "sample_rows": [],
+        "sql": "SELECT \"email\" AS val, COUNT(*) AS dup_count, GROUP_CONCAT(_row_idx) AS row_indices FROM \"customers\" WHERE \"email\" IS NOT NULL AND TRIM(CAST(\"email\" AS TEXT)) != '' GROUP BY LOWER(TRIM(CAST(\"email\" AS TEXT))) HAVING COUNT(*) > 1",
+        "table_name": "customers",
+        "violation_count": 0
+      },
+      {
+        "description": "Exact full-row duplicate audit",
+        "passed": true,
+        "query_id": "customers_exact_dup_rows",
+        "sample_rows": [],
+        "sql": "SELECT \"customer_id\", \"full_name\", \"email\", \"segment\", \"region\", \"signup_date\", \"is_active\", COUNT(*) AS dup_count, GROUP_CONCAT(_row_idx) AS row_indices FROM \"customers\" GROUP BY \"customer_id\", \"full_name\", \"email\", \"segment\", \"region\", \"signup_date\", \"is_active\" HAVING COUNT(*) > 1",
+        "table_name": "customers",
+        "violation_count": 0
+      },
+      {
+        "description": "Case consistency audit on 'region'",
+        "passed": false,
+        "query_id": "customers_case_drift_region",
+        "sample_rows": [
+          {
+            "distinct_forms": "Europe,europe",
+            "norm_val": "europe",
+            "variants": 2
+          }
+        ],
+        "sql": "SELECT LOWER(TRIM(CAST(\"region\" AS TEXT))) AS norm_val, COUNT(DISTINCT TRIM(CAST(\"region\" AS TEXT))) AS variants, GROUP_CONCAT(DISTINCT TRIM(CAST(\"region\" AS TEXT))) AS distinct_forms FROM \"customers\" WHERE \"region\" IS NOT NULL AND TRIM(CAST(\"region\" AS TEXT)) != '' GROUP BY norm_val HAVING variants > 1",
+        "table_name": "customers",
+        "violation_count": 1
+      },
+      {
+        "description": "Primary key uniqueness check on (order_id)",
+        "passed": false,
+        "query_id": "orders_dup_pk",
+        "sample_rows": [
+          {
+            "dup_count": 2,
+            "order_id": "ORD-1002",
+            "row_indices": "1,2"
+          }
+        ],
+        "sql": "SELECT \"order_id\", COUNT(*) AS dup_count, GROUP_CONCAT(_row_idx) AS row_indices FROM \"orders\" WHERE \"order_id\" IS NOT NULL AND TRIM(CAST(\"order_id\" AS TEXT)) != '' GROUP BY \"order_id\" HAVING COUNT(*) > 1",
+        "table_name": "orders",
+        "violation_count": 1
+      },
+      {
+        "description": "Composite uniqueness check on (customer_id, order_date, gross_amount_usd)",
+        "passed": false,
+        "query_id": "orders_dup_composite_1",
+        "sample_rows": [
+          {
+            "customer_id": "CUST-102",
+            "dup_count": 2,
+            "gross_amount_usd": 4200,
+            "order_date": "2026-01-15",
+            "row_indices": "1,2"
+          }
+        ],
+        "sql": "SELECT \"customer_id\", \"order_date\", \"gross_amount_usd\", COUNT(*) AS dup_count, GROUP_CONCAT(_row_idx) AS row_indices FROM \"orders\" WHERE \"customer_id\" IS NOT NULL AND \"order_date\" IS NOT NULL AND \"gross_amount_usd\" IS NOT NULL GROUP BY \"customer_id\", \"order_date\", \"gross_amount_usd\" HAVING COUNT(*) > 1",
+        "table_name": "orders",
+        "violation_count": 1
+      },
+      {
+        "description": "Exact full-row duplicate audit",
+        "passed": false,
+        "query_id": "orders_exact_dup_rows",
+        "sample_rows": [
+          {
+            "dup_count": 2,
+            "row_indices": "1,2"
+          }
+        ],
+        "sql": "SELECT \"order_id\", \"customer_id\", \"order_date\", \"shipped_date\", \"gross_amount_usd\", \"discount_usd\", \"currency\", \"status\", COUNT(*) AS dup_count, GROUP_CONCAT(_row_idx) AS row_indices FROM \"orders\" GROUP BY \"order_id\", \"customer_id\", \"order_date\", \"shipped_date\", \"gross_amount_usd\", \"discount_usd\", \"currency\", \"status\" HAVING COUNT(*) > 1",
+        "table_name": "orders",
+        "violation_count": 1
+      },
+      {
+        "description": "Shipped date must not precede order date.",
+        "passed": false,
+        "query_id": "orders_cf_shipped_on_or_after_order",
+        "sample_rows": [
+          {
+            "_row_idx": 4,
+            "order_date": "2026-03-20",
+            "shipped_date": "2026-03-18"
+          }
+        ],
+        "sql": "SELECT _row_idx, \"shipped_date\", \"order_date\" FROM \"orders\" WHERE \"shipped_date\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND \"order_date\" GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]' AND \"shipped_date\" < \"order_date\"",
+        "table_name": "orders",
+        "violation_count": 1
+      },
+      {
+        "description": "Discount must not exceed gross order amount.",
+        "passed": false,
+        "query_id": "orders_cf_discount_lte_gross",
+        "sample_rows": [
+          {
+            "_row_idx": 4,
+            "discount_usd": 1750,
+            "gross_amount_usd": 1500
+          },
+          {
+            "_row_idx": 5,
+            "discount_usd": 0,
+            "gross_amount_usd": -250
+          }
+        ],
+        "sql": "SELECT _row_idx, \"discount_usd\", \"gross_amount_usd\" FROM \"orders\" WHERE typeof(\"discount_usd\") IN ('integer','real') AND typeof(\"gross_amount_usd\") IN ('integer','real') AND CAST(\"discount_usd\" AS REAL) > CAST(\"gross_amount_usd\" AS REAL)",
+        "table_name": "orders",
+        "violation_count": 2
+      },
+      {
+        "description": "FK check orders.customer_id -> customers.customer_id",
+        "passed": false,
+        "query_id": "orders_fk_customer_id",
+        "sample_rows": [
+          {
+            "_row_idx": 5,
+            "orphan_key": "CUST-999"
+          }
+        ],
+        "sql": "SELECT c._row_idx, c.\"customer_id\" AS orphan_key FROM \"orders\" AS c LEFT JOIN \"customers\" AS p ON c.\"customer_id\" = p.\"customer_id\" WHERE c.\"customer_id\" IS NOT NULL AND TRIM(CAST(c.\"customer_id\" AS TEXT)) != '' AND p.\"customer_id\" IS NULL",
+        "table_name": "orders",
+        "violation_count": 1
+      },
+      {
+        "description": "Every completed order must record a non-null shipped_date.",
+        "passed": false,
+        "query_id": "sql_completed_orders_have_ship_date",
+        "sample_rows": [
+          {
+            "order_id": "ORD-1006",
+            "shipped_date": null,
+            "status": "completed"
+          }
+        ],
+        "sql": "SELECT order_id, status, shipped_date FROM orders WHERE status = 'completed' AND (shipped_date IS NULL OR TRIM(shipped_date) = '')",
+        "table_name": null,
+        "violation_count": 1
+      },
+      {
+        "description": "Net order value (gross_amount_usd - discount_usd) must be strictly positive for non-cancelled orders.",
+        "passed": false,
+        "query_id": "sql_positive_net_revenue",
+        "sample_rows": [
+          {
+            "discount_usd": 1750,
+            "gross_amount_usd": 1500,
+            "order_id": "ORD-1004"
+          },
+          {
+            "discount_usd": 0,
+            "gross_amount_usd": -250,
+            "order_id": "ORD-1005"
+          }
+        ],
+        "sql": "SELECT order_id, gross_amount_usd, discount_usd FROM orders WHERE status != 'cancelled' AND (gross_amount_usd - discount_usd) <= 0",
+        "table_name": null,
+        "violation_count": 2
+      }
+    ],
+    "table_summaries": [
+      {
+        "clean_row_count": 3,
+        "clean_row_rate": 0.5,
+        "column_count": 7,
+        "column_profiles": [
+          {
+            "column_name": "customer_id",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 5,
+            "dtype": "string",
+            "non_null_count": 6,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "full_name",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 6,
+            "dtype": "string",
+            "non_null_count": 6,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "email",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 6,
+            "dtype": "email",
+            "non_null_count": 6,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "segment",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 4,
+            "dtype": "string",
+            "non_null_count": 6,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "region",
+            "completeness_rate": 0.8333,
+            "defect_count": 2,
+            "distinct_count": 5,
+            "dtype": "string",
+            "non_null_count": 5,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 1
+          },
+          {
+            "column_name": "signup_date",
+            "completeness_rate": 1.0,
+            "defect_count": 0,
+            "distinct_count": 5,
+            "dtype": "date",
+            "non_null_count": 6,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "is_active",
+            "completeness_rate": 1.0,
+            "defect_count": 0,
+            "distinct_count": 2,
+            "dtype": "boolean",
+            "non_null_count": 6,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          }
+        ],
+        "completeness_score": 0.9762,
+        "consistency_score": 0.9286,
+        "defect_count": 6,
+        "defect_mode_counts": {
+          "DQ-04_SENTINEL_NULL": 1,
+          "DQ-06_FORMAT_VIOLATION": 1,
+          "DQ-09_DUPLICATE_PRIMARY_KEY": 1,
+          "DQ-12_CASE_INCONSISTENCY": 2,
+          "DQ-13_WHITESPACE_DEFECT": 1
+        },
+        "dqi_score": 94.41,
+        "duplicate_pk_groups": 1,
+        "exact_duplicate_rows": 0,
+        "integrity_score": 1.0,
+        "row_count": 6,
+        "table_name": "customers",
+        "total_cells": 42,
+        "uniqueness_score": 0.8333,
+        "validity_score": 0.9762
+      },
+      {
+        "clean_row_count": 3,
+        "clean_row_rate": 0.375,
+        "column_count": 8,
+        "column_profiles": [
+          {
+            "column_name": "order_id",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 7,
+            "dtype": "string",
+            "non_null_count": 8,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "customer_id",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 6,
+            "dtype": "string",
+            "non_null_count": 8,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "order_date",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 7,
+            "dtype": "date",
+            "non_null_count": 8,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "shipped_date",
+            "completeness_rate": 0.625,
+            "defect_count": 0,
+            "distinct_count": 4,
+            "dtype": "date",
+            "non_null_count": 5,
+            "null_or_blank_count": 3,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "gross_amount_usd",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 7,
+            "dtype": "float",
+            "non_null_count": 8,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "discount_usd",
+            "completeness_rate": 1.0,
+            "defect_count": 0,
+            "distinct_count": 6,
+            "dtype": "float",
+            "non_null_count": 8,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "currency",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 3,
+            "dtype": "currency_code",
+            "non_null_count": 8,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          },
+          {
+            "column_name": "status",
+            "completeness_rate": 1.0,
+            "defect_count": 1,
+            "distinct_count": 3,
+            "dtype": "string",
+            "non_null_count": 8,
+            "null_or_blank_count": 0,
+            "sentinel_null_count": 0
+          }
+        ],
+        "completeness_score": 1.0,
+        "consistency_score": 0.9375,
+        "defect_count": 12,
+        "defect_mode_counts": {
+          "DQ-02_SCHEMA_UNEXPECTED_COLUMN": 1,
+          "DQ-06_FORMAT_VIOLATION": 1,
+          "DQ-07_ENUM_VIOLATION": 1,
+          "DQ-08_RANGE_VIOLATION": 1,
+          "DQ-09_DUPLICATE_PRIMARY_KEY": 1,
+          "DQ-10_DUPLICATE_ROW": 1,
+          "DQ-11_DUPLICATE_COMPOSITE_KEY": 1,
+          "DQ-12_CASE_INCONSISTENCY": 1,
+          "DQ-14_CROSS_FIELD_CONFLICT": 3,
+          "DQ-15_REFERENTIAL_INTEGRITY": 1
+        },
+        "dqi_score": 91.02,
+        "duplicate_pk_groups": 1,
+        "exact_duplicate_rows": 1,
+        "integrity_score": 0.875,
+        "row_count": 8,
+        "table_name": "orders",
+        "total_cells": 64,
+        "uniqueness_score": 0.75,
+        "validity_score": 0.9531
+      }
+    ]
+  },
+  "display_name": "Data Quality & Schema Validation Pipeline (Python + SQL)",
+  "execution_mode": "offline_deterministic",
+  "failed_checks": 6,
+  "failure_taxonomy_counts": {
+    "DQ-02_SCHEMA_UNEXPECTED_COLUMN": 1,
+    "DQ-04_SENTINEL_NULL": 1,
+    "DQ-06_FORMAT_VIOLATION": 2,
+    "DQ-07_ENUM_VIOLATION": 1,
+    "DQ-08_RANGE_VIOLATION": 1,
+    "DQ-09_DUPLICATE_PRIMARY_KEY": 2,
+    "DQ-10_DUPLICATE_ROW": 1,
+    "DQ-11_DUPLICATE_COMPOSITE_KEY": 1,
+    "DQ-12_CASE_INCONSISTENCY": 3,
+    "DQ-13_WHITESPACE_DEFECT": 1,
+    "DQ-14_CROSS_FIELD_CONFLICT": 3,
+    "DQ-15_REFERENTIAL_INTEGRITY": 1,
+    "DQ-16_SQL_INVARIANT_FAILURE": 2
+  },
+  "fixture_notice": "SYNTHETIC SAMPLE FIXTURE \u2014 generated deterministically for offline evaluation and testing. Contains no real individuals, secrets, credentials, or confidential data.",
+  "fixture_source": "/home/claude/costaoteng-gif/ai-evaluation-systems-suite/data/samples/data_quality_samples.json",
+  "generated_at": "2026-12-06T00:00:00Z",
+  "module": "data_quality",
+  "notes": [
+    "Audited 2 table(s) (14 total rows) in isolated SQLite :memory: DB.",
+    "Executed 12 deterministic SQL audit query(ies); detected 20 total defect(s) across 13 defect mode(s).",
+    "Mean Data Quality Index (DQI): 92.72/100.0; clean rows: 6/14."
+  ],
+  "passed_checks": 2,
+  "schema_version": "1.0.0",
+  "score": 0.9272,
+  "status": "warn",
+  "suite_version": "1.0.0",
+  "summary_metrics": {
+    "clean_row_rate": 0.4286,
+    "clean_rows": 6,
+    "distinct_defect_modes": 13,
+    "mean_dqi_score": 92.72,
+    "sql_queries_executed": 12,
+    "sql_queries_passed": 2,
+    "tables_audited": 2,
+    "total_defects": 20,
+    "total_rows": 14
+  },
+  "synthetic_data_used": true,
+  "total_checks": 13,
+  "warned_checks": 5
+}
